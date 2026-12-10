@@ -8,7 +8,7 @@ Welcome to the engineering and research documentation for **WAYNAH / وَيْن�
 
 | Document | Purpose |
 |---|---|
-| [Project dossier](PROJECT_DOSSIER.md) | Fourteen-dimension project and research dossier |
+| [Project dossier](PROJECT_DOSSIER.md) | Fourteen-dimension project and research dossier |\n| [Master project plan](WAYNAH_MASTER_PROJECT_PLAN.md) | Ten delivery phases, M01–M12 milestones, 7 May 2027 handover, release gates and project-book scope |
 | [Architecture and data](ARCHITECTURE_AND_DATA.md) | Monorepo, services, database entities, PostGIS, search |
 | [Research and requirements](RESEARCH_AND_REQUIREMENTS.md) | Problem framing, stakeholders, scope, functional and quality requirements |
 | [Operations and governance](OPERATIONS_AND_GOVERNANCE.md) | Environment setup, deployment caveats, security, release gates |
