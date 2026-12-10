@@ -236,6 +236,41 @@ This repository's documentation is organized around fourteen review dimensions:
 
 Start with the [documentation index](docs/README.md), then read the [project dossier](docs/PROJECT_DOSSIER.md).
 
+## WAYNAH as the M.GH.AL flagship project | المشروع الرئيسي في منظومة M.GH.AL
+
+WAYNAH is positioned as a flagship project in the M.GH.AL engineering portfolio: a Yemen-focused geographic discovery and trusted local-information platform, beginning with a Hajjah pilot and designed for evidence-led expansion across Yemen.
+
+Its core promise is to help people answer four practical questions: **Where is it? What is it? How do I reach it? How can I contact it?** The product journey is **Search → Discovery → Trust → Access**.
+
+The wider product vision includes a verified geographic directory, Arabic search, map and spatial discovery, place and business profiles, branch claims, community reports, moderation, favorites, reviews, notifications, and administrative governance. Marketplace, bookings, delivery, payments, and behavioral recommendations remain separately gated future capabilities; they must not be presented as live services unless the relevant integrations and acceptance tests prove that they are operational.
+
+### The ideas and decisions behind WAYNAH
+
+The project direction has been consolidated from the planning conversations into a maintained decision-history document. It preserves the original Yemen-wide ambition, Hajjah-first pilot, detailed geographic hierarchy, 333-district research baseline, Hajjah planning reference of 31 districts and 161 uzlah, source and anti-duplication rules, low-bandwidth 2G/3G priorities, Arabic-first RTL experience, business verification, and the broader future-service vision.
+
+- [Project history, founder decisions and product vision](docs/PROJECT_HISTORY_AND_PRODUCT_VISION.md)
+- [Fourteen-dimension research and engineering dossier](docs/PROJECT_DOSSIER.md)
+- [Master delivery plan to 7 May 2027](docs/WAYNAH_MASTER_PROJECT_PLAN.md)
+
+These are consolidated decisions and plans, not a claim that every discussed capability is already implemented. The current database schema explicitly models Governorate → District → Place; finer levels such as uzlah, village, neighborhood, and street remain subject to schema, source, and dataset validation.
+
+### Professional identity and project provenance
+
+WAYNAH is developed under the M.GH.AL engineering identity by **Mohammed Ghaleb Alaosimi**. The official repository, portfolio, and professional identifiers are connected through the project documentation:
+
+- [GitHub organization](https://github.com/mghalaosimi-web)
+- [LinkedIn professional profile](https://www.linkedin.com/in/mohammed-alaosimi-038155443/)
+- [ORCID researcher identifier](https://orcid.org/0009-0000-6007-3170)
+- [Credly credentials profile](https://www.credly.com/users/mohammed-ghaleb-al-aosimi)
+- [M.GH.AL portfolio](https://mghalaosimi-web.vercel.app)
+- [WAYNAH official website](https://waynah.vercel.app)
+
+### Google entity identity and search discovery
+
+The project includes a dedicated strategy for connecting the public identity of the developer, M.GH.AL, WAYNAH, the official website, and the source repository through consistent canonical information and Schema.org JSON-LD relationships. This is an entity-clarity and SEO strategy—not a claim that Google has created a Knowledge Panel or that any first-place ranking is guaranteed.
+
+Read [Entity identity, structured data and Google search discovery](docs/ENTITY_IDENTITY_AND_SEARCH_DISCOVERY.md) for the Person → M.GH.AL → WAYNAH → official website relationship, JSON-LD example, Search Console, sitemap, metadata, and indexing acceptance checklist.
+
 ## Project ownership and attribution | الملكية والتعريف
 
 **Project:** WAYNAH / وَيْنَه؟  
