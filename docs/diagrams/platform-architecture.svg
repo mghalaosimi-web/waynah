@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="920" viewBox="0 0 1440 920" role="img" aria-labelledby="title desc">
+<title id="title">WAYNAH platform architecture</title><desc id="desc">Logical architecture showing the web application, Hono API, shared packages, Prisma and PostgreSQL with PostGIS.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f8fafc"/><stop offset="1" stop-color="#eaf0f8"/></linearGradient>
+ <linearGradient id="navy" x2="1" y2="1"><stop stop-color="#0f2958"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity=".12"/></filter>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L9 3L0 6Z" fill="#64748b"/></marker>
+</defs>
+<rect width="1440" height="920" rx="28" fill="url(#bg)"/>
+<text x="80" y="82" font-family="Arial,sans-serif" font-size="38" font-weight="700" fill="#0f2958">WAYNAH / وَيْنَه؟</text>
+<text x="80" y="122" font-family="Arial,sans-serif" font-size="20" fill="#475569">Logical platform architecture · M.GH.AL</text>
+<g filter="url(#shadow)">
+ <rect x="80" y="190" width="1280" height="150" rx="22" fill="#fff" stroke="#cbd5e1"/>
+ <rect x="80" y="190" width="1280" height="46" rx="22" fill="url(#navy)"/>
+ <text x="112" y="221" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">PRESENTATION LAYER</text>
+ <rect x="120" y="258" width="350" height="58" rx="12" fill="#eff6ff" stroke="#93c5fd"/><text x="295" y="294" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#1e3a8a">Next.js Web Application</text>
+ <rect x="545" y="258" width="350" height="58" rx="12" fill="#eff6ff" stroke="#93c5fd"/><text x="720" y="294" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#1e3a8a">Public Discovery · Map · Search</text>
+ <rect x="970" y="258" width="350" height="58" rx="12" fill="#eff6ff" stroke="#93c5fd"/><text x="1145" y="294" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" fill="#1e3a8a">Account · Business · Admin</text>
+ <rect x="80" y="390" width="1280" height="180" rx="22" fill="#fff" stroke="#cbd5e1"/>
+ <rect x="80" y="390" width="1280" height="46" rx="22" fill="#d97706"/>
+ <text x="112" y="421" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">APPLICATION &amp; DOMAIN LAYER</text>
+ <rect x="120" y="460" width="260" height="78" rx="12" fill="#fff7ed" stroke="#fdba74"/><text x="250" y="493" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#9a3412">Hono API</text><text x="250" y="518" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#9a3412">HTTP routes</text>
+ <rect x="415" y="460" width="260" height="78" rx="12" fill="#fff7ed" stroke="#fdba74"/><text x="545" y="493" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#9a3412">Validation &amp; Auth</text><text x="545" y="518" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#9a3412">RBAC · safe errors</text>
+ <rect x="710" y="460" width="260" height="78" rx="12" fill="#fff7ed" stroke="#fdba74"/><text x="840" y="493" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#9a3412">Domain Services</text><text x="840" y="518" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#9a3412">Places · Trust · Business</text>
+ <rect x="1005" y="460" width="315" height="78" rx="12" fill="#fff7ed" stroke="#fdba74"/><text x="1162" y="493" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#9a3412">Shared Packages</text><text x="1162" y="518" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#9a3412">Search · Types · UI · Config</text>
+ <rect x="80" y="620" width="1280" height="210" rx="22" fill="#fff" stroke="#cbd5e1"/>
+ <rect x="80" y="620" width="1280" height="46" rx="22" fill="#334155"/>
+ <text x="112" y="651" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#fff">DATA &amp; SPATIAL LAYER</text>
+ <rect x="150" y="696" width="310" height="95" rx="14" fill="#f1f5f9" stroke="#94a3b8"/><text x="305" y="734" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#334155">Prisma ORM</text><text x="305" y="761" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#475569">Schema · migrations · queries</text>
+ <rect x="565" y="696" width="310" height="95" rx="14" fill="#eff6ff" stroke="#93c5fd"/><text x="720" y="734" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#1e3a8a">PostgreSQL</text><text x="720" y="761" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#475569">Relational domain records</text>
+ <rect x="980" y="696" width="310" height="95" rx="14" fill="#ecfeff" stroke="#67e8f9"/><text x="1135" y="734" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#155e75">PostGIS</text><text x="1135" y="761" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#475569">Geography · spatial indexes</text>
+</g>
+<g stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arrow)"><path d="M720 340V382"/><path d="M720 570V612"/><path d="M460 744H555"/><path d="M875 744H970"/></g>
+<text x="80" y="882" font-family="Arial,sans-serif" font-size="15" fill="#64748b">Logical reference diagram. Exact runtime paths and deployment topology must be verified against source and environment.</text>
+</svg>
