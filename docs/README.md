@@ -19,7 +19,7 @@ Welcome to the engineering and research documentation for **WAYNAH / وَيْن�
 ## Visual library
 
 - [Existing image assets](images/)
-- [New vector diagrams](diagrams/)
+- [New vector diagrams](diagrams/), including the [master delivery timeline](diagrams/delivery-roadmap.svg)
 
 The existing image library has been retained. Illustrations may represent architecture or product concepts; they must not be treated as evidence that an unverified feature is live.
 
