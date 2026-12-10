@@ -267,7 +267,9 @@ WAYNAH is developed under the M.GH.AL engineering identity by **Mohammed Ghaleb 
 
 ### Google entity identity and search discovery
 
-The project includes a dedicated strategy for connecting the public identity of the developer, M.GH.AL, WAYNAH, the official website, and the source repository through consistent canonical information and Schema.org JSON-LD relationships. This is an entity-clarity and SEO strategy—not a claim that Google has created a Knowledge Panel or that any first-place ranking is guaranteed.
+The project includes a dedicated strategy for connecting the public identity of the developer, M.GH.AL, WAYNAH, the official website, and the source repository through consistent canonical information and Schema.org JSON-LD relationships.
+
+![WAYNAH professional identity and search entity graph](docs/diagrams/entity-identity-graph.svg) This is an entity-clarity and SEO strategy—not a claim that Google has created a Knowledge Panel or that any first-place ranking is guaranteed.
 
 Read [Entity identity, structured data and Google search discovery](docs/ENTITY_IDENTITY_AND_SEARCH_DISCOVERY.md) for the Person → M.GH.AL → WAYNAH → official website relationship, JSON-LD example, Search Console, sitemap, metadata, and indexing acceptance checklist.
 
