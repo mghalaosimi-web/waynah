@@ -1,5 +1,8 @@
 # Roadmap, Acceptance Criteria and References | خارطة الطريق والمراجع
 
+> **Master delivery target:** **7 May 2027**. The detailed ten-phase program, M01–M12 schedule, current stage, acceptance gates, and handover package are maintained in [WAYNAH Master Project Plan](WAYNAH_MASTER_PROJECT_PLAN.md).  
+> **Current stage:** post-build operationalization and production recovery. The historical Phase 0–12 engineering closure does not mean production is currently verified; [Issue #5](https://github.com/mghalaosimi-web/waynah/issues/5) remains the tracked P0 database-connectivity blocker in the reviewed repository state.
+
 ## 1. Roadmap principles
 
 The roadmap is ordered by dependency and risk, not by marketing appeal. Production reliability and data integrity take precedence over adding more visible features. A roadmap item is a proposal until it is implemented, tested, and accepted.
