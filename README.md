@@ -169,6 +169,12 @@ The versions below are taken from the repository's architecture reference and ma
 | Search support | PostgreSQL `pg_trgm` | Trigram similarity support documented by the architecture |
 | Map rendering | Leaflet | Interactive map presentation |
 
+## Master plan and delivery target | الخطة الرئيسية وموعد التسليم
+
+**Target handover: 7 May 2027.** The earlier engineering phases 0–12 are recorded as closed in the historical master status; the project is now in post-build operationalization, production recovery, real-data validation, field acceptance, and release handover. This is not a claim of current production readiness. The production database incident remains tracked in [Issue #5](https://github.com/mghalaosimi-web/waynah/issues/5).
+
+Read the [WAYNAH Master Project Plan](docs/WAYNAH_MASTER_PROJECT_PLAN.md) for the ten program phases, M01–M12 milestones, release gates, data governance, handover contents, and A4 project-book scope.
+
 ## Current operational status | حالة التشغيل
 
 **Important: the last operational evidence recorded in the repository's architecture and issue tracker is dated 4 November 2026, with the production database incident tracked in [Issue #5](https://github.com/mghalaosimi-web/waynah/issues/5). This is a historical repository snapshot, not a live health assertion for today.**
