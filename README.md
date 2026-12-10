@@ -175,6 +175,8 @@ The versions below are taken from the repository's architecture reference and ma
 
 Read the [WAYNAH Master Project Plan](docs/WAYNAH_MASTER_PROJECT_PLAN.md) for the ten program phases, M01–M12 milestones, release gates, data governance, handover contents, and A4 project-book scope.
 
+![WAYNAH delivery roadmap to 7 May 2027](docs/diagrams/delivery-roadmap.svg)
+
 ## Current operational status | حالة التشغيل
 
 **Important: the last operational evidence recorded in the repository's architecture and issue tracker is dated 4 November 2026, with the production database incident tracked in [Issue #5](https://github.com/mghalaosimi-web/waynah/issues/5). This is a historical repository snapshot, not a live health assertion for today.**
