@@ -9,6 +9,8 @@
 > **Plan status:** Active — post-build operationalization and release-readiness  
 > **Document type:** Master plan; status claims require dated evidence.
 
+![WAYNAH master delivery timeline](diagrams/delivery-roadmap.svg)
+
 ---
 
 ## 1. Executive commitment | الالتزام التنفيذي
