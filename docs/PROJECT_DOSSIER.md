@@ -271,3 +271,8 @@ Contribution instructions are maintained in [CONTRIBUTING.md](../CONTRIBUTING.md
 ## Document maintenance
 
 Update this dossier when the data model, architecture, operational status, or project scope materially changes. Every operational claim must include an evidence date. If evidence is unavailable, mark the status as unverified rather than filling the gap with an assumption.
+
+
+## Project history and entity visibility
+
+The full founder decision history and future product vision are maintained in [Project History and Product Vision](PROJECT_HISTORY_AND_PRODUCT_VISION.md). The public identity and search-engine entity strategy is maintained in [Entity Identity and Search Discovery](ENTITY_IDENTITY_AND_SEARCH_DISCOVERY.md). These references preserve the distinction between implemented capabilities, historical discussions, and gated future scope.
