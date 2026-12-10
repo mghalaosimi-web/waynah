@@ -21,7 +21,7 @@
 
 **Designed and engineered under the M.GH.AL identity**
 
-[GitHub](https://github.com/mghalaosimi-web) · [LinkedIn](https://www.linkedin.com/in/mohammed-alaosimi-038155443/) · [ORCID](https://orcid.org/0009-0000-6007-3170) · [Portfolio](https://mghalaosimi-web.vercel.app)
+[Official Portfolio](https://mghalaosimi-web.vercel.app) · [GitHub](https://github.com/mghalaosimi-web) · [LinkedIn](https://www.linkedin.com/in/mohammed-alaosimi-038155443/) · [ORCID](https://orcid.org/0009-0000-6007-3170) · [Credly](https://www.credly.com/users/mohammed-ghaleb-al-aosimi) · [Instagram](https://www.instagram.com/q_v94/) · [TikTok](https://www.tiktok.com/@m.gh.al.2006)
 
 </div>
 
@@ -273,6 +273,19 @@ The project includes a dedicated strategy for connecting the public identity of 
 
 Read [Entity identity, structured data and Google search discovery](docs/ENTITY_IDENTITY_AND_SEARCH_DISCOVERY.md) for the Person → M.GH.AL → WAYNAH → official website relationship, JSON-LD example, Search Console, sitemap, metadata, and indexing acceptance checklist.
 
+## M.GH.AL Technology Ecosystem | منظومة M.GH.AL التقنية
+
+**WAYNAH / وَيْنَه؟** is an independent product within the **M.GH.AL Technology Ecosystem**. WAYNAH retains its own product name and visual identity while its engineering authorship and public developer identity are attributed to **Mohammed Ghaleb Alaosimi (M.GH.AL)**.
+
+**Part of the M.GH.AL Technology Ecosystem**  
+Developed and maintained by **Mohammed Ghaleb Alaosimi**.
+
+Official developer hub: [M.GH.AL Portfolio](https://mghalaosimi-web.vercel.app) · [GitHub](https://github.com/mghalaosimi-web)
+
+Professional and public profiles: [LinkedIn](https://www.linkedin.com/in/mohammed-alaosimi-038155443/) · [ORCID](https://orcid.org/0009-0000-6007-3170) · [Credly](https://www.credly.com/users/mohammed-ghaleb-al-aosimi) · [Instagram](https://www.instagram.com/q_v94/) · [TikTok](https://www.tiktok.com/@m.gh.al.2006)
+
+---
+
 ## Project ownership and attribution | الملكية والتعريف
 
 **Project:** WAYNAH / وَيْنَه؟  
@@ -297,6 +310,7 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) be
 
 **WAYNAH / وَيْنَه؟ — دليلك الموثوق أينما كنت في اليمن.**
 
-Designed and engineered under **M.GH.AL**
+**Part of the M.GH.AL Technology Ecosystem**  
+Developed and maintained by **Mohammed Ghaleb Alaosimi**
 
 </div>
