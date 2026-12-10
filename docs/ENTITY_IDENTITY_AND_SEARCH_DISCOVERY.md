@@ -10,6 +10,8 @@
 
 > This document defines an SEO and entity-identity strategy. It does not claim that WAYNAH is already connected to Google's Knowledge Graph, has a Knowledge Panel, is indexed for all queries, or ranks first. Search engines decide crawling, indexing, entity reconciliation, rich-result eligibility, and ranking.
 
+![WAYNAH proposed entity identity graph](diagrams/entity-identity-graph.svg)
+
 ## 1. What “connecting the project to Google's entity graph” means
 
 The practical objective is to make the relationships between the developer, the M.GH.AL engineering identity, the WAYNAH product, its official website, and its authoritative profiles consistent and machine-readable.
