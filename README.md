@@ -173,7 +173,7 @@ The versions below are taken from the repository's architecture reference and ma
 
 **Target handover: 7 May 2027.** The earlier engineering phases 0–12 are recorded as closed in the historical master status; the project is now in post-build operationalization, production recovery, real-data validation, field acceptance, and release handover. This is not a claim of current production readiness. The production database incident remains tracked in [Issue #5](https://github.com/mghalaosimi-web/waynah/issues/5).
 
-Read the [WAYNAH Master Project Plan](docs/WAYNAH_MASTER_PROJECT_PLAN.md) for the ten program phases, M01–M12 milestones, release gates, data governance, handover contents, and A4 project-book scope.
+Read the [WAYNAH Master Project Plan](docs/WAYNAH_MASTER_PROJECT_PLAN.md) for the ten program phases, M01–M12 milestones, release gates, data governance, handover contents, and A4 project-book scope. Track delivery through [Master Issue #20](https://github.com/mghalaosimi-web/waynah/issues/20).
 
 ![WAYNAH delivery roadmap to 7 May 2027](docs/diagrams/delivery-roadmap.svg)
 
