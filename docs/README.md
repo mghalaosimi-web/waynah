@@ -47,3 +47,8 @@ The existing image library has been retained. Illustrations may represent archit
 
 **M.GH.AL — Mohammed Ghaleb Alaosimi**  
 [GitHub](https://github.com/mghalaosimi-web) · [LinkedIn](https://www.linkedin.com/in/mohammed-alaosimi-038155443/) · [ORCID](https://orcid.org/0009-0000-6007-3170) · [Portfolio](https://mghalaosimi-web.vercel.app)
+
+## Identity and search visibility
+
+- [Project history and product vision](PROJECT_HISTORY_AND_PRODUCT_VISION.md) — consolidated project conversations, founder decisions, geographic strategy, product scope, and future roadmap.
+- [Entity identity and Google search discovery](ENTITY_IDENTITY_AND_SEARCH_DISCOVERY.md) — professional identity links, Schema.org entity relationships, JSON-LD, SEO, and Search Console strategy.
