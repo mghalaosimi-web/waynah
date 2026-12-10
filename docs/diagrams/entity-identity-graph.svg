@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" role="img" aria-labelledby="title desc">
+<title id="title">WAYNAH professional identity and search entity graph</title>
+<desc id="desc">A proposed public entity relationship graph connecting Mohammed Ghaleb Alaosimi's professional profiles to the M.GH.AL engineering identity, WAYNAH software project, official website, and GitHub repository. Structured data can help search engines understand these relationships but does not guarantee a Google Knowledge Panel or ranking.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0B1220"/><stop offset="1" stop-color="#172B4D"/></linearGradient>
+ <style>
+ .t{font-family:Inter,Arial,sans-serif;fill:#fff}.muted{font-family:Inter,Arial,sans-serif;fill:#CBD5E1}.gold{fill:#E6C45A}.node{fill:#1C2C46;stroke:#D4AF37;stroke-width:2}.sub{fill:#15263D;stroke:#6683A8;stroke-width:1.5}.link{stroke:#D4AF37;stroke-width:3;fill:none}.soft{stroke:#8EA5C4;stroke-width:2;fill:none;stroke-dasharray:9 8}
+ </style>
+</defs>
+<rect width="1600" height="980" rx="32" fill="url(#bg)"/>
+<text x="90" y="90" class="gold" font-size="24" font-weight="700" letter-spacing="3">M.GH.AL  /  PUBLIC ENTITY IDENTITY</text>
+<text x="90" y="150" class="t" font-size="48" font-weight="800">WAYNAH — وَيْنَه؟</text>
+<text x="90" y="192" class="muted" font-size="23">A proposed identity graph for consistent attribution and search understanding</text>
+
+<rect x="570" y="250" width="460" height="135" rx="22" class="node"/>
+<text x="800" y="300" class="gold" font-size="20" text-anchor="middle" font-weight="700">PERSON · CREATOR / LEAD ENGINEER</text>
+<text x="800" y="347" class="t" font-size="31" text-anchor="middle" font-weight="800">Mohammed Ghaleb Alaosimi</text>
+
+<path d="M800 385 V450" class="link"/>
+<text x="825" y="425" class="muted" font-size="17">developer / creator</text>
+
+<rect x="610" y="450" width="380" height="115" rx="20" class="node"/>
+<text x="800" y="495" class="gold" font-size="20" text-anchor="middle" font-weight="700">ENGINEERING IDENTITY</text>
+<text x="800" y="535" class="t" font-size="34" text-anchor="middle" font-weight="800">M.GH.AL</text>
+
+<path d="M800 565 V630" class="link"/>
+<text x="825" y="605" class="muted" font-size="17">develops / maintains</text>
+
+<rect x="560" y="630" width="480" height="135" rx="22" class="node"/>
+<text x="800" y="680" class="gold" font-size="20" text-anchor="middle" font-weight="700">SOFTWARE APPLICATION</text>
+<text x="800" y="727" class="t" font-size="42" text-anchor="middle" font-weight="800">WAYNAH / وَيْنَه؟</text>
+
+<path d="M560 700 H330 V815" class="link"/>
+<path d="M1040 700 H1270 V815" class="link"/>
+<rect x="110" y="815" width="440" height="105" rx="18" class="sub"/>
+<text x="330" y="858" class="gold" font-size="18" text-anchor="middle">OFFICIAL WEB PROPERTY</text>
+<text x="330" y="895" class="t" font-size="22" text-anchor="middle">waynah.vercel.app</text>
+<rect x="1050" y="815" width="440" height="105" rx="18" class="sub"/>
+<text x="1270" y="858" class="gold" font-size="18" text-anchor="middle">SOURCE REPOSITORY</text>
+<text x="1270" y="895" class="t" font-size="22" text-anchor="middle">github.com/mghalaosimi-web/waynah</text>
+
+<path d="M570 318 H300 V260" class="soft"/>
+<rect x="90" y="220" width="420" height="275" rx="18" class="sub"/>
+<text x="300" y="262" class="gold" font-size="19" text-anchor="middle" font-weight="700">PROFESSIONAL PROFILES · SAME PERSON</text>
+<text x="130" y="315" class="t" font-size="22">GitHub · mghalaosimi-web</text>
+<text x="130" y="355" class="t" font-size="22">LinkedIn · Mohammed Alaosimi</text>
+<text x="130" y="395" class="t" font-size="22">ORCID · 0009-0000-6007-3170</text>
+<text x="130" y="435" class="t" font-size="22">Credly · professional credentials</text>
+<text x="130" y="475" class="t" font-size="22">Portfolio · mghalaosimi-web.vercel.app</text>
+
+<rect x="1090" y="230" width="420" height="210" rx="18" class="sub"/>
+<text x="1300" y="273" class="gold" font-size="19" text-anchor="middle" font-weight="700">SEARCH DISCOVERY SIGNALS</text>
+<text x="1130" y="325" class="t" font-size="22">Canonical URLs</text>
+<text x="1130" y="365" class="t" font-size="22">Schema.org JSON-LD</text>
+<text x="1130" y="405" class="t" font-size="22">Search Console + sitemap</text>
+<path d="M1030 318 H1090" class="soft"/>
+
+<text x="800" y="955" class="muted" font-size="17" text-anchor="middle">Proposed public entity relationships — structured data supports understanding; Google decides indexing, entity reconciliation and ranking.</text>
+</svg>
