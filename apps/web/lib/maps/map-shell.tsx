@@ -19,113 +19,86 @@ export interface MapShellProps {
   boundaryGeoJson?: any;
 }
 
-const DEFAULT_CENTER: GeoPoint = {
-  latitude: 24.7136,
-  longitude: 46.6753,
-};
+const HAJJAH_CENTER: GeoPoint = { latitude: 15.695, longitude: 43.5975 };
+const LOW_BANDWIDTH_EVENT = 'waynah:low-bandwidth-change';
+
+function distanceMeters(from: GeoPoint, to: GeoPoint): number {
+  const rad = (degrees: number) => (degrees * Math.PI) / 180;
+  const dLat = rad(to.latitude - from.latitude);
+  const dLng = rad(to.longitude - from.longitude);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(from.latitude)) * Math.cos(rad(to.latitude)) * Math.sin(dLng / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 export const MapShell: React.FC<MapShellProps> = ({
-  center = DEFAULT_CENTER,
-  zoom = 12,
-  markers = [],
-  selectedMarkerId = null,
-  onMarkerSelect,
-  onLocationFound,
-  className,
-  height = 'h-[450px]',
-  showControls = true,
-  boundaryGeoJson = null,
+  center = HAJJAH_CENTER, zoom = 12, markers = [], selectedMarkerId = null,
+  onMarkerSelect, onLocationFound, className, height = 'h-[450px]',
+  showControls = true, boundaryGeoJson = null,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const leafletRef = useRef<any>(null);
-  const markerLayerGroupRef = useRef<any>(null);
-  const boundaryLayerGroupRef = useRef<any>(null);
-  const userLocationMarkerRef = useRef<any>(null);
+  const tileLayerRef = useRef<any>(null);
+  const markerGroupRef = useRef<any>(null);
+  const boundaryLayerRef = useRef<any>(null);
+  const routeLayerRef = useRef<any>(null);
+  const radiusLayerRef = useRef<any>(null);
+  const userMarkerRef = useRef<any>(null);
 
   const [activeMarker, setActiveMarker] = useState<MapMarkerData | null>(null);
-  const [isMapReady, setIsMapReady] = useState(false);
-  const [isLocating, setIsLocating] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
+  const [mapStyle, setMapStyle] = useState<'streets' | 'satellite'>('streets');
+  const [radiusKm, setRadiusKm] = useState<10 | 25 | 60>(10);
+  const [lowBandwidth, setLowBandwidth] = useState(false);
+  const [userLocation, setUserLocation] = useState<GeoPoint>(HAJJAH_CENTER);
 
   const validMarkers = filterValidMarkers(markers);
 
-  // Synchronize active marker with selectedMarkerId prop
   useEffect(() => {
-    if (selectedMarkerId) {
-      const found = validMarkers.find((m) => m.id === selectedMarkerId);
-      if (found) {
-        setActiveMarker(found);
-        if (mapRef.current && isValidCoordinate(found.latitude, found.longitude)) {
-          mapRef.current.flyTo([found.latitude, found.longitude], Math.max(mapRef.current.getZoom(), 14), {
-            duration: 1.2,
-          });
-        }
-      }
-    } else {
+    setLowBandwidth(localStorage.getItem('waynah_low_bandwidth') === 'true');
+    const handlePreference = (event: Event) => {
+      const detail = (event as CustomEvent<{ enabled?: boolean }>).detail;
+      setLowBandwidth(Boolean(detail?.enabled));
+    };
+    window.addEventListener(LOW_BANDWIDTH_EVENT, handlePreference);
+    return () => window.removeEventListener(LOW_BANDWIDTH_EVENT, handlePreference);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedMarkerId) {
       setActiveMarker(null);
+      return;
     }
-  }, [selectedMarkerId, markers]);
+    const selected = validMarkers.find((marker) => marker.id === selectedMarkerId);
+    if (!selected) return;
+    setActiveMarker({ ...selected, distance_meters: distanceMeters(userLocation, selected) });
+    if (mapRef.current) mapRef.current.flyTo([selected.latitude, selected.longitude], Math.max(mapRef.current.getZoom(), 14), { duration: 0.8 });
+  }, [selectedMarkerId, markers, userLocation]);
 
-  // Initialize Leaflet Map
   useEffect(() => {
-    let isMounted = true;
-
-    async function initMap() {
-      if (typeof window === 'undefined' || !containerRef.current || mapRef.current) return;
-
+    let mounted = true;
+    const initialize = async () => {
+      if (!containerRef.current || mapRef.current) return;
       try {
         const L = (await import('leaflet')).default;
+        if (!mounted || !containerRef.current) return;
         leafletRef.current = L;
-
-        if (!isMounted || !containerRef.current) return;
-
-        // Fix Leaflet default icon paths if needed
-        delete (L.Icon.Default.prototype as any)._getIconUrl;
-        L.Icon.Default.mergeOptions({
-          iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-          iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-          shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-        });
-
-        const initialLat = isValidCoordinate(center.latitude, center.longitude) ? center.latitude : DEFAULT_CENTER.latitude;
-        const initialLng = isValidCoordinate(center.latitude, center.longitude) ? center.longitude : DEFAULT_CENTER.longitude;
-
-        const map = L.map(containerRef.current, {
-          center: [initialLat, initialLng],
-          zoom,
-          zoomControl: false,
-          attributionControl: false,
-        });
-
-        // CartoDB Voyager Raster Tiles
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          maxZoom: 19,
-          subdomains: 'abcd',
-        }).addTo(map);
-
-        // Custom Attribution
-        L.control.attribution({ position: 'bottomleft', prefix: false })
-          .addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>')
-          .addTo(map);
-
-        const markerGroup = L.layerGroup().addTo(map);
-        markerLayerGroupRef.current = markerGroup;
+        const safeCenter = isValidCoordinate(center.latitude, center.longitude) ? center : HAJJAH_CENTER;
+        const map = L.map(containerRef.current, { center: [safeCenter.latitude, safeCenter.longitude], zoom, zoomControl: false });
+        L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
         mapRef.current = map;
-
-        setIsMapReady(true);
-      } catch (err: unknown) {
-        console.error('Failed to initialize Leaflet Map:', err);
-        if (isMounted) {
-          setMapError('تعذر تحميل محرك الخريطة المكانية');
-        }
+        markerGroupRef.current = L.layerGroup().addTo(map);
+        setReady(true);
+      } catch (error) {
+        console.error('Failed to initialize Leaflet map:', error);
+        if (mounted) setMapError('تعذر تحميل محرك الخريطة المكانية');
       }
-    }
-
-    initMap();
-
+    };
+    void initialize();
     return () => {
-      isMounted = false;
+      mounted = false;
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
@@ -133,219 +106,155 @@ export const MapShell: React.FC<MapShellProps> = ({
     };
   }, []);
 
-  // Update Markers Layer
-  const updateMapMarkers = useCallback(() => {
+  useEffect(() => {
     const L = leafletRef.current;
     const map = mapRef.current;
-    const markerGroup = markerLayerGroupRef.current;
+    if (!ready || !L || !map) return;
+    if (tileLayerRef.current) {
+      map.removeLayer(tileLayerRef.current);
+      tileLayerRef.current = null;
+    }
+    if (lowBandwidth) return;
+    const tileUrl = mapStyle === 'satellite'
+      ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+      : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+    tileLayerRef.current = L.tileLayer(tileUrl, {
+      maxZoom: 19,
+      attribution: 'Tiles © Esri — Sources: Esri, HERE, Garmin, Intermap, GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), (c) OpenStreetMap contributors',
+    }).addTo(map);
+  }, [ready, mapStyle, lowBandwidth]);
 
-    if (!L || !map || !markerGroup) return;
-
-    markerGroup.clearLayers();
-
-    validMarkers.forEach((markerData) => {
-      const isSelected = activeMarker?.id === markerData.id;
-
-      // Create Custom SVG Div Icon
-      const pinColor = isSelected ? '#d97706' : '#059669'; // Gold if selected, Emerald default
-      const scale = isSelected ? 'scale-125 z-30' : 'hover:scale-110';
-
-      const customIcon = L.divIcon({
-        className: 'custom-map-pin',
-        html: `
-          <div class="relative transition-transform duration-200 cursor-pointer ${scale}">
-            <svg class="w-8 h-8 drop-shadow-md" viewBox="0 0 24 24" fill="${pinColor}">
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-            </svg>
-          </div>
-        `,
-        iconSize: [32, 32],
-        iconAnchor: [16, 32],
+  const updateMarkers = useCallback(() => {
+    const L = leafletRef.current;
+    const map = mapRef.current;
+    const group = markerGroupRef.current;
+    if (!L || !map || !group) return;
+    group.clearLayers();
+    validMarkers.forEach((place) => {
+      const selected = activeMarker?.id === place.id;
+      const marker = L.circleMarker([place.latitude, place.longitude], {
+        radius: selected ? 9 : 7,
+        color: selected ? '#B45309' : '#172E6E',
+        weight: 2,
+        fillColor: selected ? '#D97706' : '#1E3A8A',
+        fillOpacity: 0.95,
       });
-
-      const marker = L.marker([markerData.latitude, markerData.longitude], { icon: customIcon });
-
+      marker.bindTooltip(place.nameAr, { direction: 'top', offset: [0, -8] });
       marker.on('click', () => {
-        setActiveMarker(markerData);
-        if (onMarkerSelect) onMarkerSelect(markerData);
-
-        map.flyTo([markerData.latitude, markerData.longitude], Math.max(map.getZoom(), 14), {
-          duration: 0.8,
-        });
+        const enriched = { ...place, distance_meters: distanceMeters(userLocation, place) };
+        setActiveMarker(enriched);
+        onMarkerSelect?.(enriched);
+        map.flyTo([place.latitude, place.longitude], Math.max(map.getZoom(), 14), { duration: 0.7 });
       });
-
-      markerGroup.addLayer(marker);
+      group.addLayer(marker);
     });
-  }, [validMarkers, activeMarker, onMarkerSelect]);
+  }, [validMarkers, activeMarker, onMarkerSelect, userLocation]);
 
   useEffect(() => {
-    if (isMapReady) {
-      updateMapMarkers();
-    }
-  }, [isMapReady, updateMapMarkers]);
+    if (ready) updateMarkers();
+  }, [ready, updateMarkers]);
 
-  // Update District / Area Boundary GeoJSON Layer
   useEffect(() => {
     const L = leafletRef.current;
     const map = mapRef.current;
-
-    if (!isMapReady || !L || !map) return;
-
-    if (boundaryLayerGroupRef.current) {
-      map.removeLayer(boundaryLayerGroupRef.current);
-      boundaryLayerGroupRef.current = null;
-    }
-
+    if (!ready || !L || !map) return;
+    if (boundaryLayerRef.current) map.removeLayer(boundaryLayerRef.current);
+    boundaryLayerRef.current = null;
     if (boundaryGeoJson) {
       try {
-        const layer = L.geoJSON(boundaryGeoJson, {
-          style: {
-            color: '#059669',
-            weight: 2.5,
-            fillColor: '#10b981',
-            fillOpacity: 0.25,
-          },
+        boundaryLayerRef.current = L.geoJSON(boundaryGeoJson, {
+          style: { color: '#1E3A8A', weight: 2, fillColor: '#93C5FD', fillOpacity: 0.12 },
         }).addTo(map);
-
-        boundaryLayerGroupRef.current = layer;
-
-        const bounds = layer.getBounds();
-        if (bounds && bounds.isValid()) {
-          map.fitBounds(bounds, { padding: [35, 35] });
-        }
-      } catch (err) {
-        console.warn('Failed to render boundary GeoJSON on map:', err);
+      } catch (error) {
+        console.warn('Unable to render boundary GeoJSON:', error);
       }
     }
-  }, [isMapReady, boundaryGeoJson]);
+  }, [ready, boundaryGeoJson]);
 
-  // Controls Handlers
-  const handleZoomIn = () => {
-    if (mapRef.current) mapRef.current.zoomIn();
-  };
+  useEffect(() => {
+    const L = leafletRef.current;
+    const map = mapRef.current;
+    if (!ready || !L || !map) return;
+    if (routeLayerRef.current) map.removeLayer(routeLayerRef.current);
+    if (radiusLayerRef.current) map.removeLayer(radiusLayerRef.current);
+    radiusLayerRef.current = L.circle([userLocation.latitude, userLocation.longitude], {
+      radius: radiusKm * 1000, color: '#1E3A8A', weight: 1.5, dashArray: '5 7',
+      fillColor: '#93C5FD', fillOpacity: 0.06,
+    }).addTo(map);
+    if (activeMarker && isValidCoordinate(activeMarker.latitude, activeMarker.longitude)) {
+      routeLayerRef.current = L.polyline(
+        [[userLocation.latitude, userLocation.longitude], [activeMarker.latitude, activeMarker.longitude]],
+        { color: '#D97706', weight: 3, opacity: 0.9, dashArray: '8 8' },
+      ).addTo(map);
+    }
+  }, [ready, activeMarker, userLocation, radiusKm]);
 
-  const handleZoomOut = () => {
-    if (mapRef.current) mapRef.current.zoomOut();
+  const handleCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setUserLocation(HAJJAH_CENTER);
+      onLocationFound?.(HAJJAH_CENTER);
+      mapRef.current?.flyTo([HAJJAH_CENTER.latitude, HAJJAH_CENTER.longitude], 12);
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const coords = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+        setLocating(false);
+        setUserLocation(coords);
+        onLocationFound?.(coords);
+        const L = leafletRef.current;
+        const map = mapRef.current;
+        if (L && map) {
+          if (userMarkerRef.current) map.removeLayer(userMarkerRef.current);
+          userMarkerRef.current = L.circleMarker([coords.latitude, coords.longitude], {
+            radius: 8, color: '#FFFFFF', weight: 3, fillColor: '#2563EB', fillOpacity: 1,
+          }).addTo(map);
+          map.flyTo([coords.latitude, coords.longitude], 14, { duration: 1 });
+        }
+      },
+      () => {
+        setLocating(false);
+        setUserLocation(HAJJAH_CENTER);
+        onLocationFound?.(HAJJAH_CENTER);
+        mapRef.current?.flyTo([HAJJAH_CENTER.latitude, HAJJAH_CENTER.longitude], 12);
+      },
+      { timeout: 10000, enableHighAccuracy: false, maximumAge: 60000 },
+    );
   };
 
   const handleFitBounds = () => {
     const L = leafletRef.current;
     const map = mapRef.current;
     if (!L || !map || validMarkers.length === 0) return;
-
-    const latLngs = validMarkers.map((m) => [m.latitude, m.longitude] as [number, number]);
-    const bounds = L.latLngBounds(latLngs);
-    map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+    map.fitBounds(L.latLngBounds(validMarkers.map((marker) => [marker.latitude, marker.longitude])), { padding: [40, 40], maxZoom: 15 });
   };
 
-  const handleCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      alert('متصفحك لا يدعم تحديد الموقع الجغرافي');
-      return;
-    }
-
-    setIsLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setIsLocating(false);
-        const coords: GeoPoint = {
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-        };
-
-        const L = leafletRef.current;
-        const map = mapRef.current;
-
-        if (L && map) {
-          if (userLocationMarkerRef.current) {
-            map.removeLayer(userLocationMarkerRef.current);
-          }
-
-          const userIcon = L.divIcon({
-            className: 'user-location-beacon',
-            html: `
-              <div class="relative flex items-center justify-center">
-                <div class="w-6 h-6 rounded-full bg-blue-500/30 animate-ping absolute"></div>
-                <div class="w-4 h-4 rounded-full bg-blue-600 border-2 border-white shadow-md"></div>
-              </div>
-            `,
-            iconSize: [24, 24],
-            iconAnchor: [12, 12],
-          });
-
-          userLocationMarkerRef.current = L.marker([coords.latitude, coords.longitude], { icon: userIcon }).addTo(map);
-          map.flyTo([coords.latitude, coords.longitude], 15, { duration: 1.5 });
-        }
-
-        if (onLocationFound) onLocationFound(coords);
-      },
-      (error) => {
-        setIsLocating(false);
-        console.warn('Geolocation error:', error);
-        alert('تعذر تحديد موقعك الجغرافي حالياً');
-      },
-      { timeout: 10000, enableHighAccuracy: true }
-    );
-  };
-
-  const handleClosePreview = () => {
+  const closePreview = () => {
     setActiveMarker(null);
-    if (onMarkerSelect) onMarkerSelect(null);
+    onMarkerSelect?.(null);
   };
 
   return (
-    <div
-      className={cn(
-        'relative w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 overflow-hidden shadow-sm',
-        height,
-        className
-      )}
-    >
-      {/* Map Leaflet DOM Element Container */}
+    <div className={cn('relative w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 overflow-hidden shadow-sm', height, className)}>
       <div ref={containerRef} className="w-full h-full z-0" />
-
-      {/* Map Error Overlay */}
-      {mapError && (
-        <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm z-30 flex items-center justify-center p-6 text-center text-white">
-          <div className="space-y-2">
-            <p className="font-bold text-rose-400">{mapError}</p>
-            <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
-              إعادة التحميل
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* Embedded Map Controls */}
-      {showControls && isMapReady && (
-        <MapControls
-          onZoomIn={handleZoomIn}
-          onZoomOut={handleZoomOut}
-          onCurrentLocation={handleCurrentLocation}
-          onFitBounds={handleFitBounds}
-          isLocating={isLocating}
-          hasMarkers={validMarkers.length > 0}
-          className="absolute top-4 left-4"
-        />
-      )}
-
-      {/* Marker Badge Counter Overlay */}
-      {isMapReady && validMarkers.length > 0 && (
-        <div className="absolute top-4 right-4 z-10 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-md flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>{validMarkers.length} مكان محدد مكانياً</span>
-        </div>
-      )}
-
-      {/* Active Place Preview Card Overlay (Desktop Floating / Mobile Bottom Sheet) */}
-      {activeMarker && (
-        <div className="absolute bottom-4 left-4 right-4 md:left-auto md:right-4 z-20 flex justify-center md:block">
-          <PlacePreview
-            place={activeMarker}
-            onClose={handleClosePreview}
-          />
-        </div>
-      )}
+      {lowBandwidth && <div className="absolute inset-0 z-10 pointer-events-none flex items-start justify-center p-3"><div className="rounded-xl border border-navy/20 bg-white/95 dark:bg-slate-900/95 px-3 py-2 text-xs text-slate-700 dark:text-slate-200 shadow">وضع الاتصال الضعيف: أوقفت بلاطات الخريطة لتوفير البيانات</div></div>}
+      {mapError && <div className="absolute inset-0 bg-slate-900/85 z-30 flex items-center justify-center p-6 text-center text-white"><div className="space-y-3"><p className="font-bold text-amber-300">{mapError}</p><Button variant="outline" size="sm" onClick={() => window.location.reload()}>إعادة التحميل</Button></div></div>}
+      {showControls && ready && <MapControls
+        onZoomIn={() => mapRef.current?.zoomIn()}
+        onZoomOut={() => mapRef.current?.zoomOut()}
+        onCurrentLocation={handleCurrentLocation}
+        onFitBounds={handleFitBounds}
+        onMapStyleChange={setMapStyle}
+        mapStyle={mapStyle}
+        onRadiusChange={setRadiusKm}
+        radiusKm={radiusKm}
+        isLocating={locating}
+        hasMarkers={validMarkers.length > 0}
+        className="absolute top-4 left-4"
+      />}
+      {ready && <div className="absolute top-4 right-4 z-10 bg-white/95 dark:bg-slate-800/95 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-md">{validMarkers.length} موقعاً بإحداثيات صالحة</div>}
+      {activeMarker && <div className="absolute bottom-4 left-4 right-4 md:left-auto md:right-4 z-20 flex justify-center md:block"><PlacePreview place={activeMarker} onClose={closePreview} /></div>}
     </div>
   );
 };
