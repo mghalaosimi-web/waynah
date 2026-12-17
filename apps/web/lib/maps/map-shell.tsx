@@ -13,6 +13,7 @@ export interface MapShellProps {
   selectedMarkerId?: string | null;
   onMarkerSelect?: (marker: MapMarkerData | null) => void;
   onLocationFound?: (coords: GeoPoint) => void;
+  onRadiusChange?: (radiusMeters: number) => void;
   className?: string;
   height?: string;
   showControls?: boolean;
@@ -32,7 +33,7 @@ function distanceMeters(from: GeoPoint, to: GeoPoint): number {
 
 export const MapShell: React.FC<MapShellProps> = ({
   center = HAJJAH_CENTER, zoom = 12, markers = [], selectedMarkerId = null,
-  onMarkerSelect, onLocationFound, className, height = 'h-[450px]',
+  onMarkerSelect, onLocationFound, onRadiusChange, className, height = 'h-[450px]',
   showControls = true, boundaryGeoJson = null,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -247,7 +248,7 @@ export const MapShell: React.FC<MapShellProps> = ({
         onFitBounds={handleFitBounds}
         onMapStyleChange={setMapStyle}
         mapStyle={mapStyle}
-        onRadiusChange={setRadiusKm}
+        onRadiusChange={(radius) => { setRadiusKm(radius); onRadiusChange?.(radius * 1000); }}
         radiusKm={radiusKm}
         isLocating={locating}
         hasMarkers={validMarkers.length > 0}
