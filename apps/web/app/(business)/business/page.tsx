@@ -457,7 +457,9 @@ export default function BusinessDashboardPage() {
 
             <div className="space-y-1">
               <p className="text-2xl font-black">
-                {verification?.status === 'VERIFIED'
+                {verificationLoading || verificationError
+                  ? 'حالة التوثيق غير متاحة'
+                  : verification?.status === 'VERIFIED'
                   ? 'نشاط موثّق'
                   : verification?.status === 'PENDING'
                   ? 'بانتظار المراجعة'
@@ -466,11 +468,15 @@ export default function BusinessDashboardPage() {
                   : 'غير موثّق'}
               </p>
               <p className="text-xs text-slate-400 leading-relaxed">
-                {verification?.status === 'VERIFIED'
+                {verificationLoading || verificationError
+                  ? 'تعذر التحقق من الحالة الحالية؛ لا يمكن استنتاج أن النشاط موثّق أو غير موثّق.'
+                  : verification?.status === 'VERIFIED'
                   ? 'تم اعتماد وتوثيق الهوية التشغيلية لهذا النشاط بنجاح.'
                   : verification?.status === 'PENDING'
                   ? 'طلب التوثيق قيد التدقيق الإداري حالياً.'
-                  : 'السجل التجاري قائم ولكن لم يتم توثيقه بعد.'}
+                  : verification?.status === 'REJECTED'
+                  ? 'تم رفض طلب التوثيق وفق الحالة المسجلة.'
+                  : 'لا يوجد طلب توثيق معتمد لهذا النشاط حالياً.'}
               </p>
             </div>
           </div>
