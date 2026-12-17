@@ -101,7 +101,7 @@ export const PlacePreview: React.FC<PlacePreviewProps> = ({
         )}
 
         <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-          <StatusBadge status={place.verificationStatus || 'AUTO_APPROVED'} />
+          <StatusBadge status={place.verificationStatus || 'discovered'} />
 
           <Link href={`/places/${place.id}`}>
             <Button

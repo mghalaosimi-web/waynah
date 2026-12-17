@@ -18,7 +18,7 @@ import { PlaceCard } from '../../../components/domain/PlaceCard';
 import { UncertaintyNotice } from '../../../components/domain/UncertaintyNotice';
 import { SearchFilters } from '../../../components/filters/SearchFilters';
 import { MapShell } from '../../../lib/maps/map-shell';
-import { GeoPoint, MapMarkerData } from '../../../lib/maps/map-types';
+import { GeoPoint, MapMarkerData, isValidCoordinate } from '../../../lib/maps/map-types';
 import { apiClient, type PlaceSearchResult, type PlaceCategory } from '../../../lib/api/api-client';
 
 function MapPageContent() {
@@ -32,16 +32,19 @@ function MapPageContent() {
   const latStr = searchParams.get('lat');
   const lngStr = searchParams.get('lng');
 
-  const initialLat = latStr ? Number(latStr) : 15.6950;
-  const initialLng = lngStr ? Number(lngStr) : 43.5975;
+  const parsedLat = latStr === null ? null : Number(latStr);
+  const parsedLng = lngStr === null ? null : Number(lngStr);
+  const hasValidUrlLocation = latStr !== null && lngStr !== null && latStr.trim() !== '' && lngStr.trim() !== '' && isValidCoordinate(parsedLat, parsedLng);
+  const initialLat = hasValidUrlLocation ? parsedLat! : 15.6950;
+  const initialLng = hasValidUrlLocation ? parsedLng! : 43.5975;
 
   // Search & Filter state
   const [query, setQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(initialCategory);
   const [location, setLocation] = useState<LocationCoords | null>(
-    latStr && lngStr ? { lat: initialLat, lng: initialLng } : null
+    hasValidUrlLocation ? { lat: initialLat, lng: initialLng } : null
   );
-  const [radiusMeters, setRadiusMeters] = useState<number>(5000);
+  const [radiusMeters, setRadiusMeters] = useState<number>(10000);
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(initialPlaceId || null);
 
   // View mode toggle on mobile (Map vs List) & Low Bandwidth map disable toggle
