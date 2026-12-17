@@ -8,7 +8,8 @@
   --color-primary-300:#93C5FD; --color-primary-400:#60A5FA; --color-primary-500:#3B82F6;
   --color-primary-600:#1E3A8A; --color-primary-700:#172E6E; --color-primary-800:#0F2958; --color-primary-900:#0B1F45;
   --color-bg:#F8FAFC; --color-surface:#FFFFFF; --color-text:#172033; --color-text-muted:#64748B; --color-border:#E2E8F0;
-  --font-arabic:var(--font-cairo),'Noto Sans Arabic',sans-serif; --font-english:var(--font-inter),Arial,sans-serif;
+  --font-arabic:'Cairo','Noto Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;
+  --font-english:'Inter','Segoe UI',Arial,sans-serif;
 }
 [data-theme-accent='amber'] {
   --color-primary-50:#FFFBEB; --color-primary-100:#FEF3C7; --color-primary-200:#FDE68A; --color-primary-300:#FCD34D;
