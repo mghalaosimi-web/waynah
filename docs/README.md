@@ -16,6 +16,15 @@ Welcome to the engineering and research documentation for **WAYNAH / وَيْن�
 | [Architecture reference](../ARCHITECTURE.md) | Existing technical architecture specification |
 | [Security policy](../SECURITY.md) | Existing vulnerability reporting and security guidance |
 
+## Architecture audit and decision records
+
+- [Evidence-led architecture audit](architecture/README.md) — current repository topology, runtime boundaries, findings, scaling guidance and audit limitations.
+- [Architecture review checklist](architecture/architecture-review-checklist.md) — reusable boundary, security, data and release checks.
+- [ADR-001: Modular monolith](architecture/adr/ADR-001-modular-monolith.md)
+- [ADR-002: Authentication continuity](architecture/adr/ADR-002-authentication-continuity.md)
+- [ADR-003: Directional package boundaries](architecture/adr/ADR-003-package-boundaries.md)
+- [ADR-004: Maps source boundary](architecture/adr/ADR-004-maps-source-boundary.md)
+
 ## Visual library
 
 - [Existing image assets](images/)
