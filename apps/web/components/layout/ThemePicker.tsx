@@ -2,14 +2,19 @@
 
 import React, { useEffect, useState } from 'react';
 
-type ThemeMode = 'light' | 'dark';
-type ThemeAccent = 'navy' | 'amber';
+export type ThemeMode = 'light' | 'dark';
+export type ThemeAccent = 'teal' | 'ocean' | 'indigo' | 'emerald' | 'rose' | 'amber' | 'navy';
+export interface ThemeOption { id: 'navy' | 'amber'; nameAr: string; colorHex: string; }
+export const THEME_OPTIONS: ThemeOption[] = [
+  { id: 'navy', nameAr: 'كحلي WAYNAH', colorHex: '#1E3A8A' },
+  { id: 'amber', nameAr: 'كهرماني WAYNAH', colorHex: '#D97706' },
+];
 const LOW_BANDWIDTH_EVENT = 'waynah:low-bandwidth-change';
 
 export const ThemePicker: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<ThemeMode>('light');
-  const [accent, setAccent] = useState<ThemeAccent>('navy');
+  const [accent, setAccent] = useState<'navy' | 'amber'>('navy');
   const [lowBandwidth, setLowBandwidth] = useState(false);
   const [direction, setDirection] = useState<'rtl' | 'ltr'>('rtl');
 
@@ -35,7 +40,7 @@ export const ThemePicker: React.FC = () => {
     localStorage.setItem('waynah_theme_mode', next);
   };
 
-  const changeAccent = (next: ThemeAccent) => {
+  const changeAccent = (next: 'navy' | 'amber') => {
     setAccent(next);
     document.documentElement.setAttribute('data-theme-accent', next);
     localStorage.setItem('waynah_theme_accent', next);
