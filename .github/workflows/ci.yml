@@ -35,6 +35,14 @@ jobs:
         with:
           node-version: 24
 
+      - name: Setup Python for read-only geographic audit
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Validate raw geographic files without database access
+        run: |
+          python scripts/audit_yemen_geographic_data.py --output /tmp/waynah-geographic-audit.json
+          python -m unittest tests/test_geographic_data_audit.py
       - name: Enable Corepack
         run: corepack enable
 
