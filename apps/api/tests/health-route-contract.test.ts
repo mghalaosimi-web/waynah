@@ -5,7 +5,10 @@ const spatialHealthMock = vi.hoisted(() => ({
   prisma: {},
 }));
 
-vi.mock('@waynah/database', () => spatialHealthMock);
+vi.mock('@waynah/database', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@waynah/database')>();
+  return { ...actual, verifySpatialConnection: spatialHealthMock.verifySpatialConnection };
+});
 
 import { createServer } from '../src/server.js';
 
