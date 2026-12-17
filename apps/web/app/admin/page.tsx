@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { apiClient, type AdminVerificationStats } from '../../lib/api/api-client';
 import { MapShell } from '../../lib/maps/map-shell';
 import type { MapMarkerData } from '../../lib/maps/map-types';
+import { isValidCoordinate } from '../../lib/maps/map-types';
 import { Button } from '@waynah/ui';
 import {
   ShieldCheck,
@@ -27,6 +28,55 @@ export default function AdminDashboardPage() {
   const [unmappedCount, setUnmappedCount] = useState(0);
   const [mapLoading, setMapLoading] = useState(true);
 
+  const fetchMapPlaces = async (radiusMeters = 10_000) => {
+    setMapLoading(true);
+    try {
+      const response = await apiClient.searchPlaces({
+        lat: 15.695,
+        lng: 43.5975,
+        radiusMeters,
+        limit: 100,
+      });
+
+      if (!response.success || !response.data) {
+        const message = typeof response.error === 'string'
+          ? response.error
+          : response.error?.message;
+        throw new Error(message || 'تعذر تحميل الأماكن المكانية من API.');
+      }
+
+      const places = response.data;
+      const mapped = places
+        .map((place): MapMarkerData | null => {
+          const latitude = place.latitude ?? place.location?.latitude;
+          const longitude = place.longitude ?? place.location?.longitude;
+          if (!isValidCoordinate(latitude, longitude)) return null;
+
+          return {
+            id: place.id,
+            latitude: latitude as number,
+            longitude: longitude as number,
+            nameAr: place.nameAr,
+            nameEn: place.nameEn,
+            categoryNameAr: place.categoryNameAr || place.category?.nameAr,
+            districtNameAr: place.districtNameAr || place.district?.nameAr,
+            address: place.address,
+            confidenceScore: place.confidenceScore,
+            verificationStatus: place.verificationStatus,
+            distance_meters: place.distance_meters,
+          };
+        });
+
+      setMapMarkers(mapped.filter((marker): marker is MapMarkerData => marker !== null));
+      setUnmappedCount(places.length - mapped.filter((marker) => marker !== null).length);
+    } catch {
+      setMapMarkers([]);
+      setUnmappedCount(0);
+    } finally {
+      setMapLoading(false);
+    }
+  };
+
   const fetchStats = async () => {
     setIsLoading(true);
     setError(null);
@@ -46,7 +96,8 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
-    fetchStats();
+    void fetchStats();
+    void fetchMapPlaces(10_000);
   }, []);
 
   return (
