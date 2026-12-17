@@ -7,6 +7,14 @@ export interface StatusBadgeProps {
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
   switch (status) {
+    case 'discovered':
+      return <Badge variant="warning">أرشيف مكتشف — غير موثق ميدانياً</Badge>;
+    case 'demo_reviewed':
+    case 'not_verified':
+      return <Badge variant="secondary">بيانات تجريبية توضيحية — غير موثقة</Badge>;
+    case 'verified':
+    case 'VERIFIED':
+      return <Badge variant="success">موثق</Badge>;
     case 'AUTO_APPROVED':
       return <Badge variant="success">مكتشف وموثق تلقائياً</Badge>;
     case 'MANUAL_REVIEW':
