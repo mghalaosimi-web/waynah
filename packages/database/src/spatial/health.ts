@@ -12,15 +12,21 @@ export interface SpatialConnectionHealth {
 
 /**
  * Executes a safe, parameterized raw query to verify PostGIS extension status & version.
+ * The timeout is always cleared, and implementation details are never returned publicly.
  */
 export async function verifySpatialConnection(): Promise<SpatialConnectionHealth> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+
   try {
     const queryPromise = prisma.$queryRaw<PostGISVersionResult[]>`
       SELECT PostGIS_Full_Version() as postgis_full_version;
     `;
-    const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('Spatial database query timeout (3s limit exceeded)')), 3000)
-    );
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeout = setTimeout(
+        () => reject(new Error('Spatial database query timeout')),
+        3000
+      );
+    });
 
     const result = await Promise.race([queryPromise, timeoutPromise]);
 
@@ -35,11 +41,12 @@ export async function verifySpatialConnection(): Promise<SpatialConnectionHealth
       connected: false,
       error: 'PostGIS extension returned empty version string',
     };
-  } catch (err: unknown) {
-    const errorMessage = err instanceof Error ? err.message : String(err);
+  } catch {
     return {
       connected: false,
-      error: errorMessage,
+      error: 'Spatial database check failed',
     };
+  } finally {
+    if (timeout) clearTimeout(timeout);
   }
 }
