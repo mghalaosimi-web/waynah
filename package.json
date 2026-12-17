@@ -15,7 +15,7 @@
     "db:migrate": "pnpm --filter @waynah/database db:migrate",
     "db:deploy": "pnpm --filter @waynah/database db:deploy",
     "bootstrap:admin": "pnpm --filter @waynah/api exec tsx ../../scripts/bootstrap-admin.ts",
-    "geo:audit": "node scripts/audit-yemen-geographic-data.mjs"
+    "geo:audit": "python3 scripts/audit_yemen_geographic_data.py"
   },
   "devDependencies": {
     "turbo": "^2.4.4",
