@@ -60,29 +60,40 @@ export function createServer(prismaClient = prisma) {
 
   // Health Check Endpoint (Public API) - Resilient, non-blocking for Serverless
   app.get('/health', async (c) => {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+
     try {
       const dbPromise = verifySpatialConnection();
-      const timeoutPromise = new Promise<{ connected: boolean; error: string }>((resolve) =>
-        setTimeout(() => resolve({ connected: false, error: 'Database check pending (2s limit)' }), 2000)
-      );
+      const timeoutPromise = new Promise<{ connected: boolean; error: string }>((resolve) => {
+        timeout = setTimeout(
+          () => resolve({ connected: false, error: 'Database check timed out (2s limit)' }),
+          2000
+        );
+      });
 
       const spatialHealth = await Promise.race([dbPromise, timeoutPromise]);
+      if (timeout) clearTimeout(timeout);
+
+      const isHealthy = spatialHealth.connected;
 
       return c.json(
         ApiResponse.success({
-          status: 'ok',
+          status: isHealthy ? 'ok' : 'degraded',
           database: spatialHealth,
           timestamp: new Date().toISOString(),
-        })
+        }),
+        isHealthy ? 200 : 503
       );
     } catch (error) {
+      if (timeout) clearTimeout(timeout);
       console.error('Healthcheck database error:', error);
       return c.json(
         ApiResponse.success({
           status: 'degraded',
           database: { connected: false, error: 'Database check failed' },
           timestamp: new Date().toISOString(),
-        })
+        }),
+        503
       );
     }
   });
