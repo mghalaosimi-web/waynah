@@ -34,7 +34,7 @@ function MapPageContent() {
 
   const parsedLat = latStr === null ? null : Number(latStr);
   const parsedLng = lngStr === null ? null : Number(lngStr);
-  const hasValidUrlLocation = isValidCoordinate(parsedLat, parsedLng);
+  const hasValidUrlLocation = latStr !== null && lngStr !== null && latStr.trim() !== '' && lngStr.trim() !== '' && isValidCoordinate(parsedLat, parsedLng);
   const initialLat = hasValidUrlLocation ? parsedLat! : 15.6950;
   const initialLng = hasValidUrlLocation ? parsedLng! : 43.5975;
 
