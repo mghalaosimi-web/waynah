@@ -36,17 +36,21 @@ export default function ClientRequestsPage() {
   const fetchRequests = async () => {
     setLoading(true);
     setError(null);
-    const res = await apiClient.getRequests();
-    setLoading(false);
-
-    if (res.success && res.data) {
-      setRequests(res.data);
-    } else {
-      setError(
-        typeof res.error === 'string'
-          ? res.error
-          : res.error?.message || 'تعذر تحميل سجل الطلبات'
-      );
+    try {
+      const res = await apiClient.getRequests();
+      if (res.success && res.data) {
+        setRequests(res.data);
+      } else {
+        setError(
+          typeof res.error === 'string'
+            ? res.error
+            : res.error?.message || 'تعذر تحميل سجل الطلبات'
+        );
+      }
+    } catch {
+      setError('تعذر الاتصال بالخادم أثناء تحميل سجل الطلبات');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -64,26 +68,30 @@ export default function ClientRequestsPage() {
     setSubmitting(true);
     setFormError(null);
 
-    const res = await apiClient.createRequest({
-      title: title.trim(),
-      description: description.trim(),
-      placeId: placeId.trim() ? placeId.trim() : null,
-    });
+    try {
+      const res = await apiClient.createRequest({
+        title: title.trim(),
+        description: description.trim(),
+        placeId: placeId.trim() ? placeId.trim() : null,
+      });
 
-    setSubmitting(false);
-
-    if (res.success && res.data) {
+      if (res.success && res.data) {
       setRequests((prev) => [res.data, ...prev]);
       setTitle('');
       setDescription('');
       setPlaceId('');
       setShowModal(false);
     } else {
-      setFormError(
-        typeof res.error === 'string'
-          ? res.error
-          : res.error?.message || 'فشل في إرسال الطلب، يرجى المحاولة مرة أخرى'
-      );
+        setFormError(
+          typeof res.error === 'string'
+            ? res.error
+            : res.error?.message || 'فشل في إرسال الطلب، يرجى المحاولة مرة أخرى'
+        );
+      }
+    } catch {
+      setFormError('تعذر الاتصال بالخادم؛ لم يتم تأكيد إرسال الطلب');
+    } finally {
+      setSubmitting(false);
     }
   };
 
