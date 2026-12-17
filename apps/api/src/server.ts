@@ -66,8 +66,8 @@ export function createServer(prismaClient = prisma) {
       const dbPromise = verifySpatialConnection();
       const timeoutPromise = new Promise<{ connected: boolean; error: string }>((resolve) => {
         timeout = setTimeout(
-          () => resolve({ connected: false, error: 'Database check timed out (2s limit)' }),
-          2000
+          () => resolve({ connected: false, error: 'Database check timed out (4s limit)' }),
+          4000
         );
       });
 
