@@ -245,7 +245,35 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Action 3: Admin Geography UI */}
+        {/* Action 3: Places Directory */}
+        <div className="bg-white dark:bg-slate-850 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2.5 bg-amber-500/10 text-amber-700 dark:text-amber-300 rounded-xl">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <h2 className="font-extrabold text-base text-slate-900 dark:text-white">
+                دليل الأماكن
+              </h2>
+            </div>
+            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              إدارة السجلات
+            </span>
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            ابحث في الأماكن المتاحة عبر خدمة البحث الحالية، وراجع حالة التوثيق والإحداثيات كما أعادتها واجهة API.
+          </p>
+          <div className="pt-2">
+            <Link href="/admin/places">
+              <Button variant="outline" className="w-full font-bold py-3 rounded-2xl gap-2 text-xs border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/30">
+                <span>فتح دليل الأماكن</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        {/* Action 4: Admin Geography UI */}
         <div className="bg-white dark:bg-slate-850 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4 md:col-span-2">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div className="flex items-center gap-2.5">
