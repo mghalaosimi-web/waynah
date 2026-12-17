@@ -21,21 +21,26 @@ export default function ClientFavoritesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const fetchFavorites = async () => {
     setLoading(true);
     setError(null);
-    const res = await apiClient.getFavorites();
-    setLoading(false);
-
-    if (res.success && res.data) {
-      setFavorites(res.data);
-    } else {
-      setError(
-        typeof res.error === 'string' 
-          ? res.error 
-          : res.error?.message || 'تعذر تحميل قائمة الأماكن المحفوظة'
-      );
+    try {
+      const res = await apiClient.getFavorites();
+      if (res.success && res.data) {
+        setFavorites(res.data);
+      } else {
+        setError(
+          typeof res.error === 'string'
+            ? res.error
+            : res.error?.message || 'تعذر تحميل قائمة الأماكن المحفوظة'
+        );
+      }
+    } catch {
+      setError('تعذر الاتصال بالخادم أثناء تحميل الأماكن المحفوظة');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -45,11 +50,22 @@ export default function ClientFavoritesPage() {
 
   const handleRemoveFavorite = async (placeId: string) => {
     setRemovingId(placeId);
-    const res = await apiClient.removeFavorite(placeId);
-    setRemovingId(null);
-
-    if (res.success) {
-      setFavorites((prev) => prev.filter((item) => item.placeId !== placeId));
+    setActionError(null);
+    try {
+      const res = await apiClient.removeFavorite(placeId);
+      if (res.success) {
+        setFavorites((prev) => prev.filter((item) => item.placeId !== placeId));
+      } else {
+        setActionError(
+          typeof res.error === 'string'
+            ? res.error
+            : res.error?.message || 'تعذر إزالة المكان من المفضلة'
+        );
+      }
+    } catch {
+      setActionError('تعذر الاتصال بالخادم؛ لم يتم تأكيد إزالة المكان');
+    } finally {
+      setRemovingId(null);
     }
   };
 
@@ -111,6 +127,12 @@ export default function ClientFavoritesPage() {
           message={error}
           onRetry={fetchFavorites}
         />
+      )}
+
+      {actionError && (
+        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200">
+          {actionError}
+        </div>
       )}
 
       {/* Empty State */}
