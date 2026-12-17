@@ -176,6 +176,12 @@ function MapPageContent() {
     performSearch(query, selectedCategory, location, radius);
   };
 
+  const handleMapRadiusChange = (radius: number) => {
+    setRadiusMeters(radius);
+    const origin = location || { lat: initialLat, lng: initialLng };
+    performSearch(query, selectedCategory, origin, radius);
+  };
+
   const handlePlaceSelect = (placeId: string) => {
     setSelectedPlaceId(placeId);
   };
@@ -383,6 +389,7 @@ function MapPageContent() {
                   selectedMarkerId={selectedPlaceId}
                   onMarkerSelect={(m) => setSelectedPlaceId(m ? m.id : null)}
                   onLocationFound={(coords) => setLocation({ lat: coords.latitude, lng: coords.longitude })}
+                  onRadiusChange={handleMapRadiusChange}
                   height="h-[550px] lg:h-[650px]"
                 />
               </div>
