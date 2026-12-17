@@ -120,9 +120,11 @@ export const MapShell: React.FC<MapShellProps> = ({
     const tileUrl = mapStyle === 'satellite'
       ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
       : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+    const imageryAttribution = 'Powered by Esri. Sources: Esri, DigitalGlobe, GeoEye, i-cubed, USDA FSA, USGS, AEX, Getmapping, Aerogrid, IGN, IGP, swisstopo, and the GIS User Community.';
+    const streetsAttribution = 'Powered by Esri. Sources: Esri, DeLorme, HERE, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), MapmyIndia, and TomTom.';
     tileLayerRef.current = L.tileLayer(tileUrl, {
       maxZoom: 19,
-      attribution: 'Tiles © Esri — Sources: Esri, HERE, Garmin, Intermap, GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), (c) OpenStreetMap contributors',
+      attribution: mapStyle === 'satellite' ? imageryAttribution : streetsAttribution,
     }).addTo(map);
   }, [ready, mapStyle, lowBandwidth]);
 
