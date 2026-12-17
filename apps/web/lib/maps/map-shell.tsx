@@ -52,7 +52,7 @@ export const MapShell: React.FC<MapShellProps> = ({
   const [mapStyle, setMapStyle] = useState<'streets' | 'satellite'>('streets');
   const [radiusKm, setRadiusKm] = useState<10 | 25 | 60>(10);
   const [lowBandwidth, setLowBandwidth] = useState(false);
-  const [userLocation, setUserLocation] = useState<GeoPoint>(HAJJAH_CENTER);
+  const [userLocation, setUserLocation] = useState<GeoPoint>(isValidCoordinate(center.latitude, center.longitude) ? center : HAJJAH_CENTER);
 
   const validMarkers = filterValidMarkers(markers);
 
