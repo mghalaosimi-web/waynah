@@ -51,6 +51,12 @@ function MapPageContent() {
 
   useEffect(() => {
     setIsMapDisabled(localStorage.getItem('waynah_low_bandwidth') === 'true');
+    const syncPreference = (event: Event) => {
+      const detail = (event as CustomEvent<{ enabled?: boolean }>).detail;
+      setIsMapDisabled(Boolean(detail?.enabled));
+    };
+    window.addEventListener('waynah:low-bandwidth-change', syncPreference);
+    return () => window.removeEventListener('waynah:low-bandwidth-change', syncPreference);
   }, []);
 
   const changeLowBandwidth = (enabled: boolean) => {
