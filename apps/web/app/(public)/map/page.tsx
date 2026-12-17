@@ -15,6 +15,7 @@ import { Header } from '../../../components/layout/Header';
 import { Footer } from '../../../components/layout/Footer';
 import { SearchBar, LocationCoords } from '../../../components/domain/SearchBar';
 import { PlaceCard } from '../../../components/domain/PlaceCard';
+import { UncertaintyNotice } from '../../../components/domain/UncertaintyNotice';
 import { SearchFilters } from '../../../components/filters/SearchFilters';
 import { MapShell } from '../../../lib/maps/map-shell';
 import { GeoPoint, MapMarkerData } from '../../../lib/maps/map-types';
@@ -31,8 +32,8 @@ function MapPageContent() {
   const latStr = searchParams.get('lat');
   const lngStr = searchParams.get('lng');
 
-  const initialLat = latStr ? Number(latStr) : 24.7136;
-  const initialLng = lngStr ? Number(lngStr) : 46.6753;
+  const initialLat = latStr ? Number(latStr) : 15.6950;
+  const initialLng = lngStr ? Number(lngStr) : 43.5975;
 
   // Search & Filter state
   const [query, setQuery] = useState(initialQuery);
@@ -231,6 +232,10 @@ function MapPageContent() {
             initialValue={query}
             activeLocation={location}
           />
+
+          {places.some((place) => place.latitude == null || place.longitude == null) && (
+            <UncertaintyNotice type="UNSATISFIED" message="بعض سجلات الأرشيف لا تمتلك إحداثيات مؤكدة بعد؛ ستظل متاحة في القائمة ولن نعرضها كنقاط جغرافية تخمينية." />
+          )}
 
           {/* Toggle Filter Button */}
           <div className="flex items-center justify-between text-xs">
