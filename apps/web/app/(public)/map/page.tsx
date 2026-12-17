@@ -49,6 +49,16 @@ function MapPageContent() {
   const [showFilters, setShowFilters] = useState(false);
   const [isMapDisabled, setIsMapDisabled] = useState(false);
 
+  useEffect(() => {
+    setIsMapDisabled(localStorage.getItem('waynah_low_bandwidth') === 'true');
+  }, []);
+
+  const changeLowBandwidth = (enabled: boolean) => {
+    setIsMapDisabled(enabled);
+    localStorage.setItem('waynah_low_bandwidth', String(enabled));
+    window.dispatchEvent(new CustomEvent('waynah:low-bandwidth-change', { detail: { enabled } }));
+  };
+
   // Data states
   const [places, setPlaces] = useState<PlaceSearchResult[]>([]);
   const [categories, setCategories] = useState<PlaceCategory[]>([]);
@@ -187,7 +197,7 @@ function MapPageContent() {
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
-                onClick={() => setIsMapDisabled(!isMapDisabled)}
+                onClick={() => changeLowBandwidth(!isMapDisabled)}
                 className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${
                   isMapDisabled
                     ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border-amber-300'
@@ -273,7 +283,7 @@ function MapPageContent() {
               </div>
               <button
                 type="button"
-                onClick={() => setIsMapDisabled(false)}
+                onClick={() => changeLowBandwidth(false)}
                 className="px-3 py-1.5 rounded-lg bg-amber-200 dark:bg-amber-800 font-bold hover:opacity-90"
               >
                 تفعيل الخريطة
