@@ -49,6 +49,8 @@ export const MapShell: React.FC<MapShellProps> = ({
   const [activeMarker, setActiveMarker] = useState<MapMarkerData | null>(null);
   const [ready, setReady] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [locationNotice, setLocationNotice] = useState<string | null>(null);
+  const [hasPreciseLocation, setHasPreciseLocation] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapStyle, setMapStyle] = useState<'streets' | 'satellite'>('streets');
   const [radiusKm, setRadiusKm] = useState<10 | 25 | 60>(10);
@@ -74,9 +76,9 @@ export const MapShell: React.FC<MapShellProps> = ({
     }
     const selected = validMarkers.find((marker) => marker.id === selectedMarkerId);
     if (!selected) return;
-    setActiveMarker({ ...selected, distance_meters: distanceMeters(userLocation, selected) });
+    setActiveMarker({ ...selected, distance_meters: hasPreciseLocation ? distanceMeters(userLocation, selected) : undefined });
     if (mapRef.current) mapRef.current.flyTo([selected.latitude, selected.longitude], Math.max(mapRef.current.getZoom(), 14), { duration: 0.8 });
-  }, [selectedMarkerId, markers, userLocation]);
+  }, [selectedMarkerId, markers, userLocation, hasPreciseLocation]);
 
   useEffect(() => {
     let mounted = true;
@@ -149,7 +151,7 @@ export const MapShell: React.FC<MapShellProps> = ({
       });
       group.addLayer(marker);
     });
-  }, [validMarkers, activeMarker, onMarkerSelect, userLocation]);
+  }, [validMarkers, activeMarker, onMarkerSelect, userLocation, hasPreciseLocation]);
 
   useEffect(() => {
     if (ready) updateMarkers();
@@ -182,26 +184,28 @@ export const MapShell: React.FC<MapShellProps> = ({
       radius: radiusKm * 1000, color: '#1E3A8A', weight: 1.5, dashArray: '5 7',
       fillColor: '#93C5FD', fillOpacity: 0.06,
     }).addTo(map);
-    if (activeMarker && isValidCoordinate(activeMarker.latitude, activeMarker.longitude)) {
+    if (hasPreciseLocation && activeMarker && isValidCoordinate(activeMarker.latitude, activeMarker.longitude)) {
       routeLayerRef.current = L.polyline(
         [[userLocation.latitude, userLocation.longitude], [activeMarker.latitude, activeMarker.longitude]],
         { color: '#D97706', weight: 3, opacity: 0.9, dashArray: '8 8' },
       ).addTo(map);
     }
-  }, [ready, activeMarker, userLocation, radiusKm]);
+  }, [ready, activeMarker, userLocation, radiusKm, hasPreciseLocation]);
 
   const handleCurrentLocation = () => {
     if (!navigator.geolocation) {
-      setUserLocation(HAJJAH_CENTER);
-      onLocationFound?.(HAJJAH_CENTER);
-      mapRef.current?.flyTo([HAJJAH_CENTER.latitude, HAJJAH_CENTER.longitude], 12);
+      setHasPreciseLocation(false);
+      setLocationNotice('متصفحك لا يدعم تحديد الموقع؛ بقيت الخريطة على نطاق العرض الحالي دون افتراض موقعك.');
       return;
     }
     setLocating(true);
+    setLocationNotice(null);
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const coords = { latitude: position.coords.latitude, longitude: position.coords.longitude };
         setLocating(false);
+        setHasPreciseLocation(true);
+        setLocationNotice(null);
         setUserLocation(coords);
         onLocationFound?.(coords);
         const L = leafletRef.current;
@@ -216,9 +220,8 @@ export const MapShell: React.FC<MapShellProps> = ({
       },
       () => {
         setLocating(false);
-        setUserLocation(HAJJAH_CENTER);
-        onLocationFound?.(HAJJAH_CENTER);
-        mapRef.current?.flyTo([HAJJAH_CENTER.latitude, HAJJAH_CENTER.longitude], 12);
+        setHasPreciseLocation(false);
+        setLocationNotice('لم نتمكن من تحديد موقعك. لم نستخدم مركز حجة بديلاً عن موقعك الفعلي.');
       },
       { timeout: 10000, enableHighAccuracy: false, maximumAge: 60000 },
     );
@@ -240,6 +243,7 @@ export const MapShell: React.FC<MapShellProps> = ({
     <div className={cn('relative w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 overflow-hidden shadow-sm', height, className)}>
       <div ref={containerRef} className="w-full h-full z-0" />
       {lowBandwidth && <div className="absolute inset-0 z-10 pointer-events-none flex items-start justify-center p-3"><div className="rounded-xl border border-navy/20 bg-white/95 dark:bg-slate-900/95 px-3 py-2 text-xs text-slate-700 dark:text-slate-200 shadow">وضع الاتصال الضعيف: أوقفت بلاطات الخريطة لتوفير البيانات</div></div>}
+      {locationNotice && <div role="status" className="absolute bottom-4 left-4 right-4 z-20 rounded-xl border border-amber-300 bg-amber-50/95 px-3 py-2 text-xs text-amber-900 shadow dark:border-amber-800 dark:bg-slate-900/95 dark:text-amber-200">{locationNotice}</div>}
       {mapError && <div className="absolute inset-0 bg-slate-900/85 z-30 flex items-center justify-center p-6 text-center text-white"><div className="space-y-3"><p className="font-bold text-amber-300">{mapError}</p><Button variant="outline" size="sm" onClick={() => window.location.reload()}>إعادة التحميل</Button></div></div>}
       {showControls && ready && <MapControls
         onZoomIn={() => mapRef.current?.zoomIn()}
