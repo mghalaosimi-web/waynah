@@ -31,7 +31,6 @@ function findGeoJsonFile(filename: string): string {
   return candidates[0]!;
 }
 
-import { prisma, PrismaClient } from '@waynah/database';
 
 async function runBoundaryImport() {
   try {
