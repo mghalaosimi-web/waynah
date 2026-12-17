@@ -67,11 +67,9 @@ export default function BusinessDashboardPage() {
         });
       }
     } catch {
-      setVerification({
-        id: null,
-        businessId,
-        status: 'UNVERIFIED',
-      });
+      // A network failure is not evidence that the business is unverified.
+      setVerification(null);
+      setVerificationError('تعذر تحميل حالة التوثيق من الخادم. أعد المحاولة قبل تقديم طلب جديد.');
     } finally {
       setVerificationLoading(false);
     }
