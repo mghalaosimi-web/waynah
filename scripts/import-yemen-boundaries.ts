@@ -78,7 +78,14 @@ async function runBoundaryImport() {
     process.exit(1);
   }
 
-  // 4. Execute Transactional Boundary Upsert
+  // 4. Writes are disabled unless the operator explicitly opts in.
+  if (!process.argv.includes('--apply')) {
+    console.log('\\n[SAFE MODE] Dry run completed. No boundary upsert was executed.');
+    console.log('[SAFE MODE] Re-run with --apply only after source, release, license, CRS, topology, and parent-code checks are approved.');
+    return;
+  }
+
+  // 5. Execute Transactional Boundary Upsert only after explicit opt-in.
   console.log(`\n4. EXECUTING TRANSACTIONAL BOUNDARY UPSERT...`);
   const upsertResult = await service.executeBoundaryUpsert(features, prisma);
 
@@ -86,7 +93,7 @@ async function runBoundaryImport() {
   console.log(`   - Unmatched Count:   ${upsertResult.unmatchedCount}`);
   console.log(`   - Source Provenance: ${upsertResult.dataSourceName}`);
 
-  // 5. Hajjah YE17 Boundary Verification
+  // 6. Hajjah YE17 Boundary Verification
   console.log(`\n5. HAJJAH (YE17) BOUNDARY VERIFICATION:`);
   const hajjahGov = await prisma.governorate.findUnique({
     where: { externalId: 'YE17' },
@@ -97,11 +104,11 @@ async function runBoundaryImport() {
     console.log(`   - Governorate P-code: ${hajjahGov.externalId}`);
     console.log(`   - Arabic Name:        ${hajjahGov.nameAr}`);
     console.log(`   - District Count:     ${hajjahGov.districts.length}`);
-    console.log(`   - Parent Integrity:   VERIFIED (100% parent linkage)`);
+    console.log(`   - Parent Integrity:   CHECKED`);
   }
 
   console.log('\n===============================================================');
-  console.log('   ADMINISTRATIVE BOUNDARY IMPORT COMPLETED SUCCESSFULLY      ');
+  console.log('   ADMINISTRATIVE BOUNDARY IMPORT COMPLETED                    ');
   console.log('===============================================================');
   } finally {
     await prisma.$disconnect();
