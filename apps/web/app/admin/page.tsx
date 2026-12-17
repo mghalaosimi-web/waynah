@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { apiClient, type AdminVerificationStats } from '../../lib/api/api-client';
+import { MapShell } from '../../lib/maps/map-shell';
+import type { MapMarkerData } from '../../lib/maps/map-types';
 import { Button } from '@waynah/ui';
 import {
   ShieldCheck,
@@ -21,6 +23,9 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<AdminVerificationStats | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [mapMarkers, setMapMarkers] = useState<MapMarkerData[]>([]);
+  const [unmappedCount, setUnmappedCount] = useState(0);
+  const [mapLoading, setMapLoading] = useState(true);
 
   const fetchStats = async () => {
     setIsLoading(true);
@@ -163,6 +168,24 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       </div>
+
+      <section className="bg-white dark:bg-slate-850 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-extrabold text-base text-slate-900 dark:text-white">مركز الخرائط الجغرافي المباشر</h2>
+            <p className="text-xs text-slate-500 mt-1">الأماكن ذات الإحداثيات المتاحة حول مدينة حجة — نطاق 10 أو 25 أو 60 كم.</p>
+          </div>
+          <span className="text-xs font-bold text-navy dark:text-blue-300">{mapMarkers.length} نقطة مكانية</span>
+        </div>
+        {mapLoading && <p className="text-xs text-slate-500">جارٍ مزامنة بيانات الخريطة من API…</p>}
+        {unmappedCount > 0 && <p className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-800 dark:text-amber-200">{unmappedCount} سجل لا يمتلك إحداثيات صالحة؛ لم يتم وضعه على الخريطة.</p>}
+        <MapShell
+          center={{ latitude: 15.695, longitude: 43.5975 }}
+          markers={mapMarkers}
+          height="h-[460px] lg:h-[560px]"
+          onRadiusChange={(radiusMeters) => { void fetchMapPlaces(radiusMeters); }}
+        />
+      </section>
 
       {/* Main Admin Navigation Actions */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

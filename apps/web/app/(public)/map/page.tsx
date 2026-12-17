@@ -15,6 +15,7 @@ import { Header } from '../../../components/layout/Header';
 import { Footer } from '../../../components/layout/Footer';
 import { SearchBar, LocationCoords } from '../../../components/domain/SearchBar';
 import { PlaceCard } from '../../../components/domain/PlaceCard';
+import { UncertaintyNotice } from '../../../components/domain/UncertaintyNotice';
 import { SearchFilters } from '../../../components/filters/SearchFilters';
 import { MapShell } from '../../../lib/maps/map-shell';
 import { GeoPoint, MapMarkerData } from '../../../lib/maps/map-types';
@@ -31,8 +32,8 @@ function MapPageContent() {
   const latStr = searchParams.get('lat');
   const lngStr = searchParams.get('lng');
 
-  const initialLat = latStr ? Number(latStr) : 24.7136;
-  const initialLng = lngStr ? Number(lngStr) : 46.6753;
+  const initialLat = latStr ? Number(latStr) : 15.6950;
+  const initialLng = lngStr ? Number(lngStr) : 43.5975;
 
   // Search & Filter state
   const [query, setQuery] = useState(initialQuery);
@@ -47,6 +48,22 @@ function MapPageContent() {
   const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
   const [showFilters, setShowFilters] = useState(false);
   const [isMapDisabled, setIsMapDisabled] = useState(false);
+
+  useEffect(() => {
+    setIsMapDisabled(localStorage.getItem('waynah_low_bandwidth') === 'true');
+    const syncPreference = (event: Event) => {
+      const detail = (event as CustomEvent<{ enabled?: boolean }>).detail;
+      setIsMapDisabled(Boolean(detail?.enabled));
+    };
+    window.addEventListener('waynah:low-bandwidth-change', syncPreference);
+    return () => window.removeEventListener('waynah:low-bandwidth-change', syncPreference);
+  }, []);
+
+  const changeLowBandwidth = (enabled: boolean) => {
+    setIsMapDisabled(enabled);
+    localStorage.setItem('waynah_low_bandwidth', String(enabled));
+    window.dispatchEvent(new CustomEvent('waynah:low-bandwidth-change', { detail: { enabled } }));
+  };
 
   // Data states
   const [places, setPlaces] = useState<PlaceSearchResult[]>([]);
@@ -159,6 +176,12 @@ function MapPageContent() {
     performSearch(query, selectedCategory, location, radius);
   };
 
+  const handleMapRadiusChange = (radius: number) => {
+    setRadiusMeters(radius);
+    const origin = location || { lat: initialLat, lng: initialLng };
+    performSearch(query, selectedCategory, origin, radius);
+  };
+
   const handlePlaceSelect = (placeId: string) => {
     setSelectedPlaceId(placeId);
   };
@@ -186,7 +209,7 @@ function MapPageContent() {
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
-                onClick={() => setIsMapDisabled(!isMapDisabled)}
+                onClick={() => changeLowBandwidth(!isMapDisabled)}
                 className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${
                   isMapDisabled
                     ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border-amber-300'
@@ -232,6 +255,10 @@ function MapPageContent() {
             activeLocation={location}
           />
 
+          {places.some((place) => place.latitude == null || place.longitude == null) && (
+            <UncertaintyNotice type="UNSATISFIED" message="بعض سجلات الأرشيف لا تمتلك إحداثيات مؤكدة بعد؛ ستظل متاحة في القائمة ولن نعرضها كنقاط جغرافية تخمينية." />
+          )}
+
           {/* Toggle Filter Button */}
           <div className="flex items-center justify-between text-xs">
             <button
@@ -268,7 +295,7 @@ function MapPageContent() {
               </div>
               <button
                 type="button"
-                onClick={() => setIsMapDisabled(false)}
+                onClick={() => changeLowBandwidth(false)}
                 className="px-3 py-1.5 rounded-lg bg-amber-200 dark:bg-amber-800 font-bold hover:opacity-90"
               >
                 تفعيل الخريطة
@@ -362,6 +389,7 @@ function MapPageContent() {
                   selectedMarkerId={selectedPlaceId}
                   onMarkerSelect={(m) => setSelectedPlaceId(m ? m.id : null)}
                   onLocationFound={(coords) => setLocation({ lat: coords.latitude, lng: coords.longitude })}
+                  onRadiusChange={handleMapRadiusChange}
                   height="h-[550px] lg:h-[650px]"
                 />
               </div>
