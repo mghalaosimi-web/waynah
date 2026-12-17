@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { apiClient, type AdminVerificationStats } from '../../lib/api/api-client';
 import { MapShell } from '../../lib/maps/map-shell';
-import type { MapMarkerData } from '../../lib/maps/map-types';
+import { isValidCoordinate, type MapMarkerData } from '../../lib/maps/map-types';
 import { Button } from '@waynah/ui';
 import {
   ShieldCheck,
@@ -26,6 +26,58 @@ export default function AdminDashboardPage() {
   const [mapMarkers, setMapMarkers] = useState<MapMarkerData[]>([]);
   const [unmappedCount, setUnmappedCount] = useState(0);
   const [mapLoading, setMapLoading] = useState(true);
+  const [mapError, setMapError] = useState<string | null>(null);
+
+  const fetchMapPlaces = async (radiusMeters = 10_000) => {
+    setMapLoading(true);
+    setMapError(null);
+    try {
+      const response = await apiClient.searchPlaces({
+        lat: 15.695,
+        lng: 43.5975,
+        radiusMeters,
+        limit: 100,
+      });
+
+      if (!response.success || !response.data) {
+        const message = typeof response.error === 'string'
+          ? response.error
+          : response.error?.message;
+        throw new Error(message || 'تعذر تحميل الأماكن المكانية من API.');
+      }
+
+      const places = response.data;
+      const mapped = places
+        .map((place): MapMarkerData | null => {
+          const latitude = place.latitude ?? place.location?.latitude;
+          const longitude = place.longitude ?? place.location?.longitude;
+          if (!isValidCoordinate(latitude, longitude)) return null;
+
+          return {
+            id: place.id,
+            latitude: latitude as number,
+            longitude: longitude as number,
+            nameAr: place.nameAr,
+            nameEn: place.nameEn,
+            categoryNameAr: place.categoryNameAr || place.category?.nameAr,
+            districtNameAr: place.districtNameAr || place.district?.nameAr,
+            address: place.address,
+            confidenceScore: place.confidenceScore,
+            verificationStatus: place.verificationStatus,
+            distance_meters: place.distance_meters,
+          };
+        });
+
+      setMapMarkers(mapped.filter((marker): marker is MapMarkerData => marker !== null));
+      setUnmappedCount(places.length - mapped.filter((marker) => marker !== null).length);
+    } catch (cause) {
+      setMapMarkers([]);
+      setUnmappedCount(0);
+      setMapError(cause instanceof Error ? cause.message : 'تعذر تحميل بيانات الخريطة.');
+    } finally {
+      setMapLoading(false);
+    }
+  };
 
   const fetchStats = async () => {
     setIsLoading(true);
@@ -46,7 +98,8 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
-    fetchStats();
+    void fetchStats();
+    void fetchMapPlaces(10_000);
   }, []);
 
   return (
@@ -178,6 +231,7 @@ export default function AdminDashboardPage() {
           <span className="text-xs font-bold text-navy dark:text-blue-300">{mapMarkers.length} نقطة مكانية</span>
         </div>
         {mapLoading && <p className="text-xs text-slate-500">جارٍ مزامنة بيانات الخريطة من API…</p>}
+        {mapError && <p role="alert" className="rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-800 dark:text-rose-200">{mapError}</p>}
         {unmappedCount > 0 && <p className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-800 dark:text-amber-200">{unmappedCount} سجل لا يمتلك إحداثيات صالحة؛ لم يتم وضعه على الخريطة.</p>}
         <MapShell
           center={{ latitude: 15.695, longitude: 43.5975 }}
