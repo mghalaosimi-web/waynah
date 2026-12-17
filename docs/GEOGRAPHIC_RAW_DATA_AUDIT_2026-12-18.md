@@ -54,3 +54,4 @@ The script checks JSON parsing, FeatureCollection structure, recognized WGS84 CR
 ## Safety
 
 No database connection, import, migration, production deployment, source-file edit, or verification-status mutation was performed.
+
