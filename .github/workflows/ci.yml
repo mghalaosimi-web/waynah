@@ -49,6 +49,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Workspace lint
+        run: pnpm lint
+
       - name: Web UX route contract regression tests
         run: node --test tests/map-gis-contract.test.mjs tests/web-ux-contract.test.mjs tests/waynah-workspace-contract.test.mjs tests/waynah-pwa-contract.test.mjs
 
