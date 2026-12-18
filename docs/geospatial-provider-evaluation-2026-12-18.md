@@ -33,6 +33,15 @@ Create a versioned, provenance-tracked corpus before scoring providers. Each tes
 
 Never infer coordinates from a name. Exclude unsourced points from coordinate accuracy scoring. Keep discovered/unverified records out of verified ground truth.
 
+
+## Candidate corpus snapshot — 18 December 2026
+
+A 31-row Hajjah district-name candidate corpus is now stored at `data/benchmarks/geospatial/hajjah-district-candidates.json`. It was extracted without editing the raw source from `data/raw/geographic/geojson/yem_admin2.geojson`, restricted to governorate P-code `YE17`. Each row retains the district P-code, Arabic/English source names, parent governorate P-code, source `valid_on` and version, and an explicit unverified/review-needed state.
+
+**This is not the gold-standard corpus and is not approved for provider accuracy scoring or data import.** The repository snapshot does not yet contain the upstream source URL or license evidence, and the names have not received independent review. No coordinates are included: source administrative centroids are not independently checked routing ground truth. The candidate file is intended to make provenance gaps visible and provide a bounded review queue before any Photon relevance experiment.
+
+Next gate: establish the upstream source URL/license and independently review all 31 Arabic/English names and hierarchy relationships. Only then may a separate approved scoring corpus be produced. Valhalla routing and coordinate-error scoring remain blocked until independently checked coordinates and road-access evidence exist.
+
 ## Reproducible test protocol
 
 ### 1. Leaflet versus MapLibre
