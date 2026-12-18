@@ -14,7 +14,7 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "lint": "echo \"@waynah/shared: lint ok\"",
+    "lint": "pnpm dlx @biomejs/biome@2.4.4 lint src",
     "test": "vitest run"
   },
   "dependencies": {
