@@ -44,6 +44,7 @@ export const MapShell: React.FC<MapShellProps> = ({
   const tileLayerRef = useRef<any>(null);
   const markerGroupRef = useRef<any>(null);
   const boundaryLayerRef = useRef<any>(null);
+  const routesLayerRef = useRef<any>(null);
   const radiusLayerRef = useRef<any>(null);
   const userMarkerRef = useRef<any>(null);
 
