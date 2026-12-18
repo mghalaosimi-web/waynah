@@ -150,6 +150,25 @@ export default function AdminCategoriesPage() {
     </div>
   );
 
+
+  const renderCategoryNode = (category: PlaceCategory, depth = 0, ancestors = new Set<string>()): React.ReactNode => {
+    if (ancestors.has(category.id)) return null;
+    const nextAncestors = new Set(ancestors);
+    nextAncestors.add(category.id);
+    const children = childrenByParent.get(category.id) || [];
+    return (
+      <section key={category.id} className={`overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 ${depth > 0 ? 'mr-4 mt-3' : ''}`}>
+        <div className={`flex flex-wrap items-center gap-3 border-b border-slate-100 p-4 dark:border-slate-800 ${depth === 0 ? 'bg-slate-50 dark:bg-slate-900' : ''}`}>
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#1E3A8A] dark:bg-blue-950/50 dark:text-blue-200">{category.icon || <Layers3 className="h-5 w-5" aria-hidden="true" />}</span>
+          <div className="min-w-0 flex-1"><h2 className="font-bold text-slate-900 dark:text-white">{category.nameAr}</h2>{category.nameEn && <p dir="ltr" className="text-xs text-slate-500">{category.nameEn}</p>}<p dir="ltr" className="text-[11px] text-slate-400">{category.slug}</p></div>
+          <span className="rounded-full border border-slate-200 px-2.5 py-1 text-xs text-slate-500 dark:border-slate-700">{children.length.toLocaleString('ar-YE')} فرعي</span>
+          <CategoryActions category={category} />
+        </div>
+        {children.length > 0 && <div className="space-y-3 p-3">{children.map((child) => renderCategoryNode(child, depth + 1, nextAncestors))}</div>}
+      </section>
+    );
+  };
+
   return (
     <Container size="xl" className="space-y-6 py-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -205,29 +224,7 @@ export default function AdminCategoriesPage() {
       )}
       {!loading && !error && roots.length > 0 && (
         <div className="space-y-4">
-          {roots.map((root) => {
-            const children = childrenByParent.get(root.id) || [];
-            return (
-              <section key={root.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
-                <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#1E3A8A] dark:bg-blue-950/50 dark:text-blue-200">{root.icon || <Layers3 className="h-5 w-5" aria-hidden="true" />}</span>
-                  <div className="min-w-0 flex-1"><h2 className="font-bold text-slate-900 dark:text-white">{root.nameAr}</h2>{root.nameEn && <p dir="ltr" className="text-xs text-slate-500">{root.nameEn}</p>}<p dir="ltr" className="text-[11px] text-slate-400">{root.slug}</p></div>
-                  <span className="rounded-full border border-slate-200 px-2.5 py-1 text-xs text-slate-500 dark:border-slate-700">{children.length.toLocaleString('ar-YE')} فرعي</span>
-                  <CategoryActions category={root} />
-                </div>
-                <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {children.map((child) => (
-                    <article key={child.id} className="flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-slate-100 p-3 dark:border-slate-800">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">{child.icon || <Layers3 className="h-4 w-4" aria-hidden="true" />}</span>
-                      <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{child.nameAr}</p>{child.nameEn && <p dir="ltr" className="truncate text-xs text-slate-500">{child.nameEn}</p>}<p dir="ltr" className="truncate text-[11px] text-slate-400">{child.slug}</p></div>
-                      <CategoryActions category={child} />
-                    </article>
-                  ))}
-                  {children.length === 0 && <p className="text-sm text-slate-500">لا توجد تصنيفات فرعية مطابقة.</p>}
-                </div>
-              </section>
-            );
-          })}
+          {roots.map((root) => renderCategoryNode(root))}
         </div>
       )}
       {!loading && <p className="text-xs text-slate-500">الحذف متاح فقط للتصنيف الطرفي غير المستخدم. يمنع الخادم حذف أي تصنيف مرتبط بأماكن أو منتجات أو خدمات أو تصنيفات فرعية، ويُسجل كل إجراء إداري.</p>}
