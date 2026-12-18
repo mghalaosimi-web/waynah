@@ -3,7 +3,14 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true
+      "recommended": true,
+      "a11y": "warn",
+      "complexity": "warn",
+      "correctness": "warn",
+      "performance": "warn",
+      "security": "warn",
+      "style": "warn",
+      "suspicious": "warn"
     }
   },
   "formatter": {
