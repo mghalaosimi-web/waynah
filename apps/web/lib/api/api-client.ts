@@ -1311,6 +1311,11 @@ export class ApiClient {
    * Fetch categories list (Public API)
    */
 
+  /** Read the category hierarchy through the permission-gated admin API. */
+  public async getAdminCategories(): Promise<ApiResponse<PlaceCategory[]>> {
+    return this.request<PlaceCategory[]>('/v1/admin/categories');
+  }
+
   /** Create a category through the audited admin API. */
   public async createAdminCategory(data: {
     nameAr: string;
