@@ -21,7 +21,7 @@ export default function CommandCenterMap({ isAr }: Props) {
       setLoading(true);
       setError(null);
       try {
-        const response = await apiClient.searchPlaces({ limit: 100 });
+        const response = await apiClient.searchPlaces({ limit: 50 });
         if (!active) return;
         if (!response.success || !response.data) {
           const message = typeof response.error === 'string'

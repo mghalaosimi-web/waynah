@@ -60,7 +60,7 @@ test('reference brand mark and mobile app frame remain aligned with the uploaded
 test('GIS command center uses live API coordinates and excludes invalid archive coordinates', () => {
   const map = readFileSync('apps/web/components/workspace/CommandCenterMap.tsx', 'utf8');
   assert.match(ui, /<CommandCenterMap isAr=\{isAr\} \/>/);
-  assert.match(map, /apiClient\.searchPlaces\(\{ limit: 100 \}\)/);
+  assert.match(map, /apiClient\.searchPlaces\(\{ limit: 50 \}\)/);
   assert.match(map, /isValidCoordinate\(place\.latitude, place\.longitude\)/);
   assert.match(map, /markers=\{markers\}/);
   assert.match(map, /The 40 archive records with null coordinates are intentionally excluded/);
