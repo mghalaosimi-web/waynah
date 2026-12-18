@@ -15,6 +15,17 @@ import { ApiResponse } from '../../utils/api-response.js';
 import { AuditLogger } from '../../utils/audit-logger.js';
 import { NotificationDispatcher } from '../../services/notification-dispatcher.js';
 
+
+const createCategorySchema = z.object({
+  nameAr: z.string().trim().min(1).max(120),
+  nameEn: z.string().trim().max(120).nullable().optional(),
+  slug: z.string().trim().min(2).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  icon: z.string().trim().max(64).nullable().optional(),
+  parentId: z.string().trim().min(1).nullable().optional(),
+});
+
+const updateCategorySchema = createCategorySchema.partial();
+
 const reviewVerificationSchema = z.object({
   status: z.enum(['VERIFIED', 'REJECTED'], {
     errorMap: () => ({ message: 'حالة التوثيق يجب أن تكون VERIFIED أو REJECTED' }),
@@ -698,6 +709,111 @@ export function createAdminRouter(prismaClient: PrismaClient = defaultPrisma) {
     }
   });
 
+
+
+  /**
+   * POST /v1/admin/categories
+   * Creates a category. Requires admin.categories.write.
+   */
+  router.post(
+    '/categories',
+    requirePermission(PERMISSIONS.ADMIN_CATEGORIES_WRITE),
+    zValidator('json', createCategorySchema, (result, c) => {
+      if (!result.success) return c.json(ApiResponse.error('بيانات التصنيف غير صالحة', 'INVALID_INPUT', result.error.errors), 400);
+      return undefined;
+    }),
+    async (c) => {
+      const actor = c.get('actor');
+      const input = c.req.valid('json');
+      try {
+        const category = await adminService.createCategory(input);
+        await AuditLogger.log({
+          eventType: 'CATEGORY_CREATED',
+          actorId: actor.id,
+          actorType: actor.type,
+          action: 'CREATE',
+          resourceType: 'CATEGORY',
+          resourceId: category.id,
+          details: { slug: category.slug, parentId: category.parentId },
+        }, prismaClient);
+        return c.json(ApiResponse.success(category), 201);
+      } catch (err: any) {
+        if (err.message === 'CATEGORY_PARENT_NOT_FOUND') return c.json(ApiResponse.error('التصنيف الأب غير موجود', 'CATEGORY_PARENT_NOT_FOUND'), 404);
+        if (err.code === 'P2002') return c.json(ApiResponse.error('رمز التصنيف مستخدم بالفعل', 'CATEGORY_SLUG_CONFLICT'), 409);
+        return c.json(ApiResponse.error('تعذر إنشاء التصنيف', 'CATEGORY_CREATE_FAILED'), 500);
+      }
+    }
+  );
+
+  /**
+   * PATCH /v1/admin/categories/:id
+   * Updates category metadata and hierarchy with cycle protection.
+   */
+  router.patch(
+    '/categories/:id',
+    requirePermission(PERMISSIONS.ADMIN_CATEGORIES_WRITE),
+    zValidator('json', updateCategorySchema, (result, c) => {
+      if (!result.success) return c.json(ApiResponse.error('بيانات تحديث التصنيف غير صالحة', 'INVALID_INPUT', result.error.errors), 400);
+      if (Object.keys(result.data).length === 0) return c.json(ApiResponse.error('لم يتم إرسال أي تغييرات', 'EMPTY_UPDATE'), 400);
+      return undefined;
+    }),
+    async (c) => {
+      const actor = c.get('actor');
+      const id = c.req.param('id');
+      const input = c.req.valid('json');
+      try {
+        const category = await adminService.updateCategory(id, input);
+        await AuditLogger.log({
+          eventType: 'CATEGORY_UPDATED',
+          actorId: actor.id,
+          actorType: actor.type,
+          action: 'UPDATE',
+          resourceType: 'CATEGORY',
+          resourceId: category.id,
+          details: { changedFields: Object.keys(input), slug: category.slug, parentId: category.parentId },
+        }, prismaClient);
+        return c.json(ApiResponse.success(category));
+      } catch (err: any) {
+        if (err.message === 'CATEGORY_NOT_FOUND') return c.json(ApiResponse.error('التصنيف غير موجود', 'NOT_FOUND'), 404);
+        if (err.message === 'CATEGORY_PARENT_NOT_FOUND') return c.json(ApiResponse.error('التصنيف الأب غير موجود', 'CATEGORY_PARENT_NOT_FOUND'), 404);
+        if (err.message === 'CATEGORY_HIERARCHY_CYCLE') return c.json(ApiResponse.error('لا يمكن إنشاء دورة في شجرة التصنيفات', 'CATEGORY_HIERARCHY_CYCLE'), 409);
+        if (err.code === 'P2002') return c.json(ApiResponse.error('رمز التصنيف مستخدم بالفعل', 'CATEGORY_SLUG_CONFLICT'), 409);
+        return c.json(ApiResponse.error('تعذر تحديث التصنيف', 'CATEGORY_UPDATE_FAILED'), 500);
+      }
+    }
+  );
+
+  /**
+   * DELETE /v1/admin/categories/:id
+   * Deletes only an unused leaf category; all references block deletion.
+   */
+  router.delete(
+    '/categories/:id',
+    requirePermission(PERMISSIONS.ADMIN_CATEGORIES_DELETE),
+    async (c) => {
+      const actor = c.get('actor');
+      const id = c.req.param('id');
+      try {
+        const category = await adminService.deleteCategory(id);
+        await AuditLogger.log({
+          eventType: 'CATEGORY_DELETED',
+          actorId: actor.id,
+          actorType: actor.type,
+          action: 'DELETE',
+          resourceType: 'CATEGORY',
+          resourceId: id,
+          details: { slug: category.slug },
+        }, prismaClient);
+        return c.json(ApiResponse.success({ id, deleted: true }));
+      } catch (err: any) {
+        if (err.message === 'CATEGORY_NOT_FOUND') return c.json(ApiResponse.error('التصنيف غير موجود', 'NOT_FOUND'), 404);
+        if (err.message === 'CATEGORY_IN_USE' || err.code === 'P2003' || err.code === 'P2014') {
+          return c.json(ApiResponse.error('لا يمكن حذف تصنيف مرتبط بأماكن أو منتجات أو خدمات أو تصنيفات فرعية', 'CATEGORY_IN_USE'), 409);
+        }
+        return c.json(ApiResponse.error('تعذر حذف التصنيف', 'CATEGORY_DELETE_FAILED'), 500);
+      }
+    }
+  );
 
   /**
    * GET /v1/admin/analytics/overview
