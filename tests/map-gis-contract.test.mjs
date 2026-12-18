@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { filterValidMarkers, isValidCoordinate } from '../apps/web/lib/maps/map-types.ts';
+import {
+  filterValidMarkers,
+  filterValidRouteCoordinates,
+  isValidCoordinate,
+} from '../apps/web/lib/maps/map-types.ts';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -32,12 +36,39 @@ test('marker filtering preserves valid records and discards invalid or partial p
   assert.deepEqual(filterValidMarkers(markers).map((marker) => marker.id), ['valid']);
 });
 
-test('pilot viewport center is not treated as current user location or as a route origin', () => {
+test('route coordinate filtering rejects null, partial, non-finite, and out-of-range vertices', () => {
+  const route = [
+    { latitude: 15.695, longitude: 43.5975 },
+    null,
+    undefined,
+    { latitude: 15, longitude: Number.NaN },
+    { latitude: 91, longitude: 43 },
+    { latitude: 15.7, longitude: 43.6 },
+  ];
+  assert.deepEqual(filterValidRouteCoordinates(route), [
+    { latitude: 15.695, longitude: 43.5975 },
+    { latitude: 15.7, longitude: 43.6 },
+  ]);
+  assert.deepEqual(filterValidRouteCoordinates(null), []);
+  assert.deepEqual(filterValidRouteCoordinates(undefined), []);
+});
+
+test('route rendering uses only supplied route geometry and removes previous overlays', () => {
+  const shell = read('../apps/web/lib/maps/map-shell.tsx');
+  assert.match(shell, /routes\?: MapRouteData\[\]/);
+  assert.match(shell, /filterValidRouteCoordinates\(route\.coordinates\)/);
+  assert.match(shell, /L\.polyline\(points/);
+  assert.match(shell, /L\.featureGroup\(routeLayers\)/);
+  assert.match(shell, /map\.removeLayer\(routesLayerRef\.current\)/);
+  assert.match(shell, /if \(points\.length < 2\) return \[\]/);
+});
+
+test('pilot viewport center is not treated as current user location or route origin', () => {
   const shell = read('../apps/web/lib/maps/map-shell.tsx');
   assert.match(shell, /useState<GeoPoint \| null>\(null\)/);
   assert.match(shell, /if \(!userLocation\) return;/);
   assert.match(shell, /setUserLocation\(coords\)/);
-  assert.doesNotMatch(shell, /L\.polyline\(/);
+  assert.match(shell, /HAJJAH_CENTER/);
 });
 
 test('missing verification state is displayed as unspecified, not auto-approved', () => {
