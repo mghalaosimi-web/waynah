@@ -38,3 +38,10 @@ test('archive source references and 31 district reference entries are present', 
   }
   assert.match(data, /'washhah','وشحة','Washhah'/);
 });
+
+test('illustrative fixtures remain explicitly labeled and separate from discovered records', () => {
+  assert.match(data, /demoStatus: 'demo_reviewed'/);
+  assert.match(data, /demoStatus: 'not_verified'/);
+  assert.match(ui, /Not operational data/);
+  assert.match(ui, /لا تدخل في أرشيف الأماكن المكتشفة أو علامات الخريطة/);
+});
