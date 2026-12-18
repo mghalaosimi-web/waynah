@@ -162,6 +162,36 @@ export interface BusinessInvitationItem {
 
 export type BusinessVerificationStatus = 'UNVERIFIED' | 'PENDING' | 'VERIFIED' | 'REJECTED';
 
+
+export interface AdminAnalyticsOverview {
+  generatedAt: string;
+  periodDays: number;
+  summary: {
+    placesTotal: number;
+    placesVerified: number;
+    placesUnverified: number;
+    businessesTotal: number;
+    categoriesTotal: number;
+    governoratesTotal: number;
+    districtsTotal: number;
+    dataSourcesTotal: number;
+    observationsTotal: number;
+    observationsPending: number;
+    openConflictsTotal: number;
+    reviewsTotal: number;
+    auditEventsLast7Days: number;
+  };
+  recentAuditEvents: Array<{
+    id: string;
+    eventType: string;
+    action?: string | null;
+    actorType?: string | null;
+    resourceType?: string | null;
+    resourceId?: string | null;
+    createdAt: string;
+  }>;
+}
+
 export interface AdminVerificationStats {
   pendingCount: number;
   verifiedCount: number;
@@ -1372,6 +1402,14 @@ export class ApiClient {
     if (params.page !== undefined) searchParams.set('page', String(params.page));
     if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
     return this.request<AdminPlaceListItem[]>(`/v1/admin/places?${searchParams.toString()}`);
+  }
+
+
+  /**
+   * Admin analytics overview (Protected API; permission: admin.audit.read).
+   */
+  public async getAdminAnalyticsOverview(): Promise<ApiResponse<AdminAnalyticsOverview>> {
+    return this.request<AdminAnalyticsOverview>('/v1/admin/analytics/overview', { method: 'GET' });
   }
 
   /**
