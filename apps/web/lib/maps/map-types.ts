@@ -41,3 +41,15 @@ export function isValidCoordinate(lat?: number | null, lng?: number | null): boo
 export function filterValidMarkers(markers: MapMarkerData[]): MapMarkerData[] {
   return markers.filter((marker) => isValidCoordinate(marker.latitude, marker.longitude));
 }
+
+
+/**
+ * A route supplied by a trusted application/API contract. Coordinates are WGS84.
+ * Invalid points are discarded at render time; no route is inferred from place data.
+ */
+export interface MapRouteData {
+  id: string;
+  coordinates: GeoPoint[];
+  label?: string;
+  color?: string;
+}

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { cn, Button } from '@waynah/ui';
-import { GeoPoint, MapMarkerData, filterValidMarkers, isValidCoordinate } from './map-types';
+import { GeoPoint, MapMarkerData, MapRouteData, filterValidMarkers, isValidCoordinate } from './map-types';
 import { PlacePreview } from '../../components/maps/PlacePreview';
 import { MapControls } from '../../components/maps/MapControls';
 
@@ -18,6 +18,8 @@ export interface MapShellProps {
   height?: string;
   showControls?: boolean;
   boundaryGeoJson?: any;
+  /** Optional route geometry from an existing trusted contract; never synthesized. */
+  routes?: MapRouteData[];
 }
 
 const HAJJAH_CENTER: GeoPoint = { latitude: 15.695, longitude: 43.5975 };
@@ -34,7 +36,7 @@ function distanceMeters(from: GeoPoint, to: GeoPoint): number {
 export const MapShell: React.FC<MapShellProps> = ({
   center = HAJJAH_CENTER, zoom = 12, markers = [], selectedMarkerId = null,
   onMarkerSelect, onLocationFound, onRadiusChange, className, height = 'h-[450px]',
-  showControls = true, boundaryGeoJson = null,
+  showControls = true, boundaryGeoJson = null, routes = [],
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
@@ -208,6 +210,34 @@ export const MapShell: React.FC<MapShellProps> = ({
       fillColor: '#93C5FD', fillOpacity: 0.06,
     }).addTo(map);
   }, [ready, userLocation, radiusKm]);
+
+  useEffect(() => {
+    const L = leafletRef.current;
+    const map = mapRef.current;
+    if (!ready || !L || !map) return;
+    if (routesLayerRef.current) {
+      map.removeLayer(routesLayerRef.current);
+      routesLayerRef.current = null;
+    }
+    const routeLayers = routes.flatMap((route) => {
+      const points = (route.coordinates || [])
+        .filter((point) => isValidCoordinate(point?.latitude, point?.longitude))
+        .map((point) => [point.latitude, point.longitude] as [number, number]);
+      if (points.length < 2) return [];
+      const line = L.polyline(points, {
+        color: route.color || '#D97706',
+        weight: 4,
+        opacity: 0.88,
+        lineCap: 'round',
+        lineJoin: 'round',
+      });
+      if (route.label) line.bindTooltip(route.label, { sticky: true });
+      return [line];
+    });
+    if (routeLayers.length) {
+      routesLayerRef.current = L.featureGroup(routeLayers).addTo(map);
+    }
+  }, [ready, routes]);
 
   const handleCurrentLocation = () => {
     if (!navigator.geolocation) {
