@@ -64,7 +64,8 @@ export function filterValidRouteCoordinates(
  */
 export interface MapRouteData {
   id: string;
-  coordinates: GeoPoint[];
+  /** Raw provider vertices may be absent or null; the renderer validates every vertex. */
+  coordinates: ReadonlyArray<GeoPoint | null | undefined>;
   label?: string;
   color?: string;
 }
