@@ -349,4 +349,93 @@ export class AdminService {
     };
   }
 
+  /**
+   * Creates a category after validating its optional parent.
+   */
+  async createCategory(input: {
+    nameAr: string;
+    nameEn?: string | null;
+    slug: string;
+    icon?: string | null;
+    parentId?: string | null;
+  }) {
+    if (input.parentId) {
+      const parent = await this.prisma.category.findUnique({ where: { id: input.parentId }, select: { id: true } });
+      if (!parent) throw new Error('CATEGORY_PARENT_NOT_FOUND');
+    }
+
+    return this.prisma.category.create({
+      data: {
+        nameAr: input.nameAr,
+        nameEn: input.nameEn ?? null,
+        slug: input.slug,
+        icon: input.icon ?? null,
+        parentId: input.parentId ?? null,
+      },
+    });
+  }
+
+  /**
+   * Updates a category while preventing self-parenting and hierarchy cycles.
+   */
+  async updateCategory(
+    id: string,
+    input: {
+      nameAr?: string;
+      nameEn?: string | null;
+      slug?: string;
+      icon?: string | null;
+      parentId?: string | null;
+    }
+  ) {
+    const existing = await this.prisma.category.findUnique({ where: { id }, select: { id: true, parentId: true } });
+    if (!existing) throw new Error('CATEGORY_NOT_FOUND');
+
+    if (input.parentId !== undefined && input.parentId !== null) {
+      if (input.parentId === id) throw new Error('CATEGORY_HIERARCHY_CYCLE');
+      let cursor: string | null = input.parentId;
+      const visited = new Set<string>();
+      while (cursor) {
+        if (cursor === id || visited.has(cursor)) throw new Error('CATEGORY_HIERARCHY_CYCLE');
+        visited.add(cursor);
+        const ancestor: { id: string; parentId: string | null } | null = await this.prisma.category.findUnique({
+          where: { id: cursor },
+          select: { id: true, parentId: true },
+        });
+        if (!ancestor) throw new Error('CATEGORY_PARENT_NOT_FOUND');
+        cursor = ancestor.parentId;
+      }
+    }
+
+    return this.prisma.category.update({
+      where: { id },
+      data: {
+        ...(input.nameAr !== undefined ? { nameAr: input.nameAr } : {}),
+        ...(input.nameEn !== undefined ? { nameEn: input.nameEn } : {}),
+        ...(input.slug !== undefined ? { slug: input.slug } : {}),
+        ...(input.icon !== undefined ? { icon: input.icon } : {}),
+        ...(input.parentId !== undefined ? { parentId: input.parentId } : {}),
+      },
+    });
+  }
+
+  /**
+   * Deletes only an unused leaf category. Referenced categories are never cascaded.
+   */
+  async deleteCategory(id: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const category = await tx.category.findUnique({
+        where: { id },
+        include: { _count: { select: { children: true, places: true, products: true, services: true } } },
+      });
+      if (!category) throw new Error('CATEGORY_NOT_FOUND');
+      const usage = category._count;
+      if (usage.children || usage.places || usage.products || usage.services) {
+        throw new Error('CATEGORY_IN_USE');
+      }
+      return tx.category.delete({ where: { id } });
+    });
+  }
+
+
 }
