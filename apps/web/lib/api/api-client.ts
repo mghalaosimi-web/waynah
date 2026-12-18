@@ -64,6 +64,22 @@ export interface PlaceSearchResult {
   location?: { latitude: number; longitude: number } | null;
 }
 
+
+export type AdminPlaceStatus = 'VERIFIED' | 'UNVERIFIED' | 'CLAIMED' | 'REPORTED' | 'CLOSED';
+
+export interface AdminPlaceListItem extends Omit<PlaceSearchResult, 'category' | 'district'> {
+  verificationStatus: AdminPlaceStatus;
+  updatedAt: string;
+  category?: { id: string; nameAr: string; nameEn?: string | null; slug: string } | null;
+  district?: {
+    id: string;
+    nameAr: string;
+    nameEn?: string | null;
+    governorate?: { id: string; nameAr: string; nameEn?: string | null } | null;
+  } | null;
+  business?: { id: string; name: string; slug?: string | null } | null;
+}
+
 export interface UserData {
   id: string;
   name: string;
@@ -1334,6 +1350,28 @@ export class ApiClient {
    */
   public async getPlaceHistory(placeId: string, apiKey?: string): Promise<ApiResponse<PlaceHistoryData>> {
     return this.request<PlaceHistoryData>(`/v1/admin/places/${placeId}/history`, { method: 'GET' }, apiKey);
+  }
+
+
+  /**
+   * List canonical places for admin review (permission: admin.places.read).
+   */
+  public async getAdminPlaces(params: {
+    query?: string;
+    status?: AdminPlaceStatus;
+    categoryId?: string;
+    districtId?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<ApiResponse<AdminPlaceListItem[]>> {
+    const searchParams = new URLSearchParams();
+    if (params.query) searchParams.set('query', params.query);
+    if (params.status) searchParams.set('status', params.status);
+    if (params.categoryId) searchParams.set('categoryId', params.categoryId);
+    if (params.districtId) searchParams.set('districtId', params.districtId);
+    if (params.page !== undefined) searchParams.set('page', String(params.page));
+    if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
+    return this.request<AdminPlaceListItem[]>(`/v1/admin/places?${searchParams.toString()}`);
   }
 
   /**
