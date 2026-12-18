@@ -142,3 +142,50 @@ This section supersedes only the corresponding unresolved observations above; th
 - Re-fetched the preview deployment `dpl_2w3QHXj8WRPpSDF24GJRon945x8n`: state remains **ERROR**, branch `feat/waynah-reference-workspace-ui`, commit `f2049d997ee9e635a71840ab02008402ba3bf11c`.
 - Its latest build log confirms `ReferenceError: Menu is not defined` at `components/workspace/WaynahWorkspace.tsx:190:115`; Next.js compiled and completed TypeScript, then failed while prerendering `/`. This remains a branch-specific build blocker and was not changed here to avoid overlap with the UI/PWA workstream.
 - The Vercel bot added a further PR comment at **2026-12-18T02:29:28Z** reporting the same account-level `api-deployments-free-per-day` quota limit (more than 100 deployments). This is a platform quota failure, not an application build failure. No manual deployment retry was attempted.
+
+
+## Release QA refresh — 2026-12-18 16:15 UTC
+
+This refresh rechecked the repository and deployment evidence after the prior 02:30 UTC snapshot. It does not authorize a release.
+
+### Repository and pull requests
+- Latest commit search on `main`: `fc5a79a87f50c3961b6d1d1263c53ca5d181331b` (2026-12-18T01:47:56Z). No newer repository commit was returned by the descending commit search.
+- Open PR inventory includes #52 (GIS), #53 (PWA), and #54 (this audit), plus other older Draft feature PRs. PR #54 remains open, Draft, mergeable, based on `main`, head branch `audit/core-qa-readiness-2026-12-18`, head SHA `c6a3f8b19631c789c58a0f025724821a587e1120`.
+- PR #54 changes only `docs/CORE_QA_READINESS_AUDIT_2026-12-18.md`; no runtime or other workstream files were touched.
+
+### CI — fresh confirmation
+- Main CI run [50204149294](https://github.com/mghalaosimi-web/waynah/actions/runs/50204149294), run #155, for `fc5a79a87f50c3961b6d1d1263c53ca5d181331b`: **completed / success**.
+- PR #54 CI run [50209823757](https://github.com/mghalaosimi-web/waynah/actions/runs/50209823757), run #166, for this PR head: **completed / success**.
+- Both runs report success for all substantive steps: geographic audit + Python tests, frozen dependency install, web UX route-contract tests, TypeScript workspace check, API tests, search tests, and workspace production build.
+- These are hosted CI results. No local clone/build/test was run in this audit session.
+
+### Live production API health
+- Fresh read-only fetch of [https://waynah-api.vercel.app/health](https://waynah-api.vercel.app/health) returned `success=true`, `data.status=ok`, `data.database.connected=true`, PostGIS `3.5.7`, PostgreSQL major `17`.
+- Timestamp in the API response: `2026-12-18T16:15:15.853Z`.
+- This verifies the health handler's database/PostGIS probe at that instant only. A separate read-only domain API request was not performed; no broader database-path or sustained-availability claim is made.
+
+### Current Vercel production deployments
+- Latest production deployment listed for web project `waynah`: READY, deployment [59kDUnD3AXjvcL8vF66oYAMvTSTF](https://vercel.com/mghalaosimi-webs-projects/waynah/59kDUnD3AXjvcL8vF66oYAMvTSTF), Git SHA `9aeefa533c17c8ea1ebdb8bf3bda09ab4b7fd65f`.
+- Latest production deployment listed for API project `waynah-api`: READY, deployment [ABcuprV1eka1YzNmBxFq9r78oWca](https://vercel.com/mghalaosimi-webs-projects/waynah-api/ABcuprV1eka1YzNmBxFq9r78oWca), Git SHA `b28b3c69832f9393dba0450501c386e7682e9c69`.
+- Neither deployed SHA equals current `main` `fc5a79a87f50c3961b6d1d1263c53ca5d181331b`. Deployment alignment remains a release-owner decision; no deployment or configuration change was made.
+- The API deployment listing now shows a newer READY record than the earlier snapshot, but this does not remove the SHA mismatch.
+
+### Separate preview compile failure
+- Re-read deployment `dpl_2w3QHXj8WRPpSDF24GJRon945x8n`: still `ERROR`, branch `feat/waynah-reference-workspace-ui`, commit `f2049d997ee9e635a71840ab02008402ba3bf11c`.
+- Fresh build events show Next.js prerender failing on `/` because `Menu` is not defined in `components/workspace/WaynahWorkspace.tsx` around line 190. The build exits with `@waynah/web#build` failure.
+- This is outside PR #54's documentation-only scope and overlaps the separate workspace UI stream. No edit was made here.
+
+### Remaining release gates
+1. Release owner review and deliberate alignment of both production projects with an approved, CI-green main SHA.
+2. UI/workspace owner fixes the `Menu` reference on the separate feature branch and obtains a successful preview/build.
+3. Keep geographic provenance HOLD unchanged until source licensing and geometry validation are complete.
+4. Keep rate-limit shared-store/proxy-trust and auth-token transport decisions with the API/security owner.
+5. Replace placeholder lint scripts only through a separately scoped dependency/configuration change; this PR does not claim lint passed.
+6. Preserve the current no-merge/no-deploy/no-production-data-change boundary.
+
+### Actions in this refresh
+- Rechecked latest commit history, all currently open PR search results, PR #54 head and changed paths.
+- Rechecked main and PR #54 workflow runs and all job steps.
+- Performed a fresh production health read and read-only Vercel deployment metadata checks.
+- Rechecked the failing preview deployment and its build log events.
+- Updated this audit document only. No code, tests, schema, migrations, secrets, environment values, database records, hosting settings, or deployments were changed.
