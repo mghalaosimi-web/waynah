@@ -53,6 +53,12 @@ test('route coordinate filtering rejects null, partial, non-finite, and out-of-r
   assert.deepEqual(filterValidRouteCoordinates(undefined), []);
 });
 
+test('MapRouteData accepts nullable external vertices for runtime validation', () => {
+  const types = read('../apps/web/lib/maps/map-types.ts');
+  assert.match(types, /coordinates:\s*ReadonlyArray<GeoPoint\s*\|\s*null\s*\|\s*undefined>/);
+  assert.match(types, /filterValidRouteCoordinates\(route\.coordinates\)/);
+});
+
 test('route rendering uses only supplied route geometry and removes previous overlays', () => {
   const shell = read('../apps/web/lib/maps/map-shell.tsx');
   assert.match(shell, /routes\?: MapRouteData\[\]/);
