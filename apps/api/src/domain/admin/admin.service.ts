@@ -349,6 +349,24 @@ export class AdminService {
     };
   }
 
+
+  /** Lists the complete category hierarchy for authorized administration. */
+  async listCategories() {
+    return this.prisma.category.findMany({
+      select: {
+        id: true,
+        nameAr: true,
+        nameEn: true,
+        slug: true,
+        icon: true,
+        parentId: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+      orderBy: [{ parentId: 'asc' }, { nameAr: 'asc' }, { id: 'asc' }],
+    });
+  }
+
   /**
    * Creates a category after validating its optional parent.
    */
