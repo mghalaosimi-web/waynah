@@ -35,7 +35,7 @@ export default function AdminCategoriesPage() {
     setLoading(true);
     setError(null);
     try {
-      const response = await apiClient.getCategories();
+      const response = await apiClient.getAdminCategories();
       if (!response.success || !response.data) throw new Error(getErrorMessage(response));
       setCategories(response.data);
     } catch (cause) {
