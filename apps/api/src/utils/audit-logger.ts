@@ -30,7 +30,10 @@ export interface SecurityAuditEvent {
     | 'DATA_CONFLICT_RESOLVED'
     | 'REVIEW_MODERATED'
     | 'PLACE_MERGED'
-    | 'DOMAIN_SPLIT';
+    | 'DOMAIN_SPLIT'
+    | 'CATEGORY_CREATED'
+    | 'CATEGORY_UPDATED'
+    | 'CATEGORY_DELETED';
 
   path?: string;
   method?: string;
