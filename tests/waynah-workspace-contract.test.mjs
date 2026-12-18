@@ -21,7 +21,11 @@ test('workspace exposes all seven reference modes and twelve presentation slides
   for (const mode of ['app', 'command', 'launch', 'presentation', 'showcase', 'blueprint', 'manifest']) {
     assert.match(ui, new RegExp("id: '" + mode + "'"));
   }
-  assert.equal((ui.match(/title: '/g) ?? []).length >= 12, true);
+  assert.equal((ui.match(/tag: '\d{2} \/ 12'/g) ?? []).length, 12);
+  assert.match(ui, /titleAr: \"وَيْنَه؟/);
+  assert.match(ui, /titleEn: \"WAYNAH/);
+  assert.match(ui, /isAr \? SLIDES\[slide\]\.titleAr/);
+  assert.match(ui, /bulletsEn/);
 });
 
 test('archive coordinates are never fabricated and discovered records are excluded from map pins', () => {
