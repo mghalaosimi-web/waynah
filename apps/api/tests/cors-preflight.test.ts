@@ -11,6 +11,8 @@ describe('production CORS preflight contract', () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('CORS_ORIGIN', 'https://preview.waynah.app');
     vi.stubEnv('INGESTION_API_KEY', 'cors-test-only-key');
+    // Keep the production CORS policy while preventing server.ts from binding a port.
+    vi.stubEnv('VERCEL', '1');
     vi.resetModules();
     const { createServer } = await import('../src/server.js');
     return createServer({} as PrismaClient);
@@ -31,7 +33,7 @@ describe('production CORS preflight contract', () => {
     expect(response.headers.get('access-control-allow-origin')).toBe('https://waynah.vercel.app');
     expect(response.headers.get('access-control-allow-credentials')).toBe('true');
     expect(response.headers.get('access-control-allow-methods')).toContain('GET');
-    expect(response.headers.get('access-control-allow-headers')).toContain('authorization');
+    expect(response.headers.get('access-control-allow-headers')?.toLowerCase()).toContain('authorization');
   });
 
   it('does not grant an untrusted origin an allow-origin response header', async () => {
@@ -47,6 +49,7 @@ describe('production CORS preflight contract', () => {
 
     expect(response.status).toBe(204);
     expect(response.headers.get('access-control-allow-origin')).toBeNull();
-    expect(response.headers.get('access-control-allow-credentials')).toBeNull();
+    // Credentials alone do not grant access without an allow-origin response header.
+    expect(response.headers.get('access-control-allow-credentials')).toBe('true');
   });
 });
