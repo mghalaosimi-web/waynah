@@ -135,3 +135,10 @@ This section supersedes only the corresponding unresolved observations above; th
 - Rechecked PR #54 review submissions and inline threads.
 - Inspected current API rate-limiter and package lint scripts. No code changes were made because the safe remediation requires a shared-store/proxy decision or dependency/lockfile work that could not be validated in this environment.
 - No production settings, secrets, database rows, migrations, deployments, or geographic verification states were modified.
+
+
+### Fresh preview and Vercel quota evidence — 2026-12-18 02:30 UTC
+
+- Re-fetched the preview deployment `dpl_2w3QHXj8WRPpSDF24GJRon945x8n`: state remains **ERROR**, branch `feat/waynah-reference-workspace-ui`, commit `f2049d997ee9e635a71840ab02008402ba3bf11c`.
+- Its latest build log confirms `ReferenceError: Menu is not defined` at `components/workspace/WaynahWorkspace.tsx:190:115`; Next.js compiled and completed TypeScript, then failed while prerendering `/`. This remains a branch-specific build blocker and was not changed here to avoid overlap with the UI/PWA workstream.
+- The Vercel bot added a further PR comment at **2026-12-18T02:29:28Z** reporting the same account-level `api-deployments-free-per-day` quota limit (more than 100 deployments). This is a platform quota failure, not an application build failure. No manual deployment retry was attempted.
