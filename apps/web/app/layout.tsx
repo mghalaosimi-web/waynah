@@ -3,8 +3,8 @@ import '../styles/globals.css';
 import { AuthProvider } from '../lib/auth/auth-context';
 
 export const metadata = {
-  title: 'وينه؟ — WAYNAH Discovery Engine',
-  description: 'وينه؟ — منصة يمنية للاكتشاف الجغرافي والمعلومات المحلية، البداية من محافظة حجة',
+  title: 'WAYNAH — وَيْنَه؟ | دليلك الموثوق أينما كنت في اليمن',
+  description: 'وَيْنَه؟ WAYNAH — دليلك الموثوق أينما كنت في اليمن. استكشف الأماكن والخدمات المحلية مع إظهار مصدر البيانات وحالة التحقق.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
