@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { cn, Button } from '@waynah/ui';
-import { GeoPoint, MapMarkerData, MapRouteData, filterValidMarkers, isValidCoordinate } from './map-types';
+import { GeoPoint, MapMarkerData, MapRouteData, filterValidMarkers, filterValidRouteCoordinates, isValidCoordinate } from './map-types';
 import { PlacePreview } from '../../components/maps/PlacePreview';
 import { MapControls } from '../../components/maps/MapControls';
 
@@ -221,8 +221,7 @@ export const MapShell: React.FC<MapShellProps> = ({
       routesLayerRef.current = null;
     }
     const routeLayers = routes.flatMap((route) => {
-      const points = (route.coordinates || [])
-        .filter((point) => isValidCoordinate(point?.latitude, point?.longitude))
+      const points = filterValidRouteCoordinates(route.coordinates)
         .map((point) => [point.latitude, point.longitude] as [number, number]);
       if (points.length < 2) return [];
       const line = L.polyline(points, {
