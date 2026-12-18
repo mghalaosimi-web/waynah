@@ -89,6 +89,11 @@ test('map UI handles latest-request wins, search errors, and external tile failu
   assert.match(page, /finally/);
   assert.match(shell, /tileerror/);
   assert.match(shell, /إعادة المحاولة/);
+  assert.match(shell, /if \(lowBandwidth\) return;/);
+  assert.match(shell, /if \(!userLocation\) return;/);
+  assert.match(shell, /onRadiusChange\?\.\(radius \* 1000\)/);
+  assert.match(page, /isMapDisabled/);
+  assert.match(page, /mobileView === 'list'/);
 });
 
 test('Leaflet CSS is served from the installed dependency, not an external stylesheet host', () => {
