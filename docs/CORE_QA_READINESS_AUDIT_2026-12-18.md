@@ -1,0 +1,87 @@
+# WAYNAH Core QA & Readiness Audit — 2026-12-18
+
+**Scope:** independent read-only review of the current `main` branch, CI, Vercel deployment metadata/logs, API authentication/authorization, rate limiting, Prisma schema/migrations, and geographic-data provenance.
+
+**Repository:** `mghalaosimi-web/waynah`  
+**Audited main HEAD:** `fc5a79a87f50c3961b6d1d1263c53ca5d181331b`  
+**Audit date:** 2026-12-18  
+**Decision:** **NOT READY TO DECLARE PRODUCTION-VERIFIED.** CI is green, but production database health and deployment-to-HEAD alignment remain unproven.
+
+## Executive findings
+
+1. **P0 — Production database health remains unverified.** Issue [#5](https://github.com/mghalaosimi-web/waynah/issues/5) was closed on 2026-12-17, but its body records a production Prisma datasource URL validation failure and requires an owner-side correction plus a successful live database health check. The API production deployment is READY, but deployment readiness does not prove database connectivity. Runtime error aggregation returning no errors is not a substitute for a successful `/health` probe or a read-only database-backed request.
+2. **P1 — Production deployments lag current `main`.** At audit time, the web production deployment was READY at commit `9aeefa533c17c8ea1ebdb8bf3bda09ab4b7fd65f`; the API production deployment was READY at `b28b3c69832f9393dba0450501c386e7682e9c69`. Current `main` is `fc5a79a87f50c3961b6d1d1263c53ca5d181331b`. Do not infer the latest repository state is serving production.
+3. **P1 — A Vercel preview build currently fails on a separate feature branch.** Deployment `dpl_2w3QHXj8WRPpSDF24GJRon945x8n` for branch `feat/waynah-reference-workspace-ui`, commit `f2049d997ee9e635a71840ab02008402ba3bf11c`, failed prerendering `/` with `ReferenceError: Menu is not defined` in `components/workspace/WaynahWorkspace.tsx:190`. This deployment is not the production deployment and the commit is not the audited main HEAD; it is still a release-candidate blocker for that branch.
+4. **P1 — Geographic source approval remains on HOLD.** The existing [raw-data audit](GEOGRAPHIC_RAW_DATA_AUDIT_2026-12-18.md) documents a mismatch between observed 2019 vintage metadata and the import specification's asserted January 2026 release/licence. It also records that full geometry topology checks have not been run. No geographic import or VERIFIED promotion is justified by the repository evidence.
+5. **P2 — Rate limiting is process-local.** `apps/api/src/middleware/rate-limit.middleware.ts` stores counters in a module-local `Map` and trusts the request's `x-forwarded-for` header as its key. In a horizontally scaled/serverless deployment, counters are not shared across instances and client-supplied forwarding headers must be handled only behind a trusted proxy boundary. This is hardening work; replacing the store safely requires an approved shared backend and deployment configuration.
+6. **P2 — Lint is not a meaningful quality gate yet.** The root CI runs geographic audit, contract tests, TypeScript, API/search tests, and build. Package `lint` scripts currently echo success placeholders; CI does not execute an actual lint ruleset. Do not describe lint as passed.
+7. **P2 — Session token transport needs an explicit threat-model decision.** The auth router sets an HttpOnly session cookie and also returns the session token in JSON for registration/login/Google flows. This may support bearer clients, but any browser client that stores or logs the returned token can bypass the protection intended by HttpOnly. Document the intended client contract and avoid persistent browser storage for the token.
+
+## Evidence
+
+### Git and CI
+
+- Current main HEAD: `fc5a79a87f50c3961b6d1d1263c53ca5d181331b`.
+- Latest inspected GitHub Actions run: [CI run 50204149294](https://github.com/mghalaosimi-web/waynah/actions/runs/50204149294), push on `main`, exact head SHA `fc5a79a87f50c3961b6d1d1263c53ca5d181331b`, conclusion **success**.
+- All job steps were successful: raw geographic validation and Python unittest; frozen pnpm install; web UX route-contract tests; workspace TypeScript check; API tests; search tests; workspace production build.
+- The workflow does not publish per-step test counts in the job summary available to this audit; no numeric test total is asserted here.
+- This worker did not clone or execute the repository locally. Therefore no local test, typecheck, or build is claimed. The cited GitHub Actions run is the execution evidence.
+
+### Vercel production and preview state
+
+- Web project `waynah`: production deployment `dpl_59kDUnD3AXjvcL8vF66oYAMvTSTF`, READY, branch `main`, commit `9aeefa533c17c8ea1ebdb8bf3bda09ab4b7fd65f`.
+- API project `waynah-api`: production deployment `dpl_ABcuprV1eka1YzNmBxFq9r78oWca`, READY, branch `main`, commit `b28b3c69832f9393dba0450501c386e7682e9c69`.
+- Both project settings report SSO protection enabled for non-custom deployment URLs. Preview browser checks may require an authorized session.
+- Runtime error aggregation for the last 24 hours returned no error clusters for either project. This is not proof that database queries succeed or that no user-facing failures occurred.
+- The separate failed preview's build log explicitly reports the missing `Menu` symbol at the root page prerender. Its failure must not be attributed to current `main` without checking the corresponding source revision.
+
+### API security and auth
+
+- Authentication middleware accepts Bearer, `X-API-Key`, or the `waynah_session` cookie; invalid credentials become `INVALID_CREDENTIALS` and protected middleware returns 401.
+- Authorization middleware checks explicit permissions and wildcard permissions. Role checks treat `SUPER_ADMIN` as satisfying every requested role; this is a powerful policy and must remain restricted to trusted server-side role assignment.
+- Rate limiting is an in-memory `Map` with a periodic cleanup interval. It is not a distributed quota.
+- Login/register/Google endpoints set an HttpOnly, SameSite=Lax cookie, Secure in production, and also include the raw token in JSON response data. Confirm this is intentional and ensure browser clients do not persist or expose it.
+- No auth secrets, environment values, or credential values were read or exposed.
+
+### Database and migrations
+
+- Prisma datasource is PostgreSQL with `DATABASE_URL`, `DIRECT_URL`, and PostGIS extension configuration.
+- Current tree contains **17 migration directories** (including the baseline and extension initialization).
+- No migration was applied, no schema was pushed, no database was connected, and no production data was changed.
+- Existing migration scripts expose `prisma migrate dev` and `prisma migrate deploy`; use the approved migration workflow only. This audit did not run either command.
+
+### Geographic data integrity
+
+- The current geographic contract requires finite WGS84 coordinates and preserves longitude/latitude axis order.
+- The existing raw-data audit places the tracked boundary inputs on HOLD because per-file provenance does not substantiate the specified 2026 snapshot/licence and complete geometry topology review is outstanding.
+- The current CI executes the read-only geographic audit script and its unit tests. That does not establish authoritative source licensing, exhaustive topology correctness, or permission to import.
+- Do not import the held files or mark records VERIFIED until the source manifest, license, checksums, hierarchy reconciliation, and full geometry validation are reviewed.
+
+## Prioritized task register
+
+| Priority | Required action | Owner / evidence to close |
+|---|---|---|
+| P0 | Reconfirm production `DATABASE_URL` and `DIRECT_URL` through the approved secret source; run a live `/health` probe and one safe read-only DB-backed API request. | Project owner; record timestamp, status code, `database.connected=true`, and response shape. Never paste credentials into GitHub/chat. |
+| P1 | Align web and API production deployments with a reviewed, green current-main commit. | Release owner; record exact deployed SHA and successful smoke tests. Do not deploy automatically from this audit. |
+| P1 | Fix missing `Menu` import/reference on `feat/waynah-reference-workspace-ui` and rerun its Vercel preview build. | UI workstream owner; require READY preview and root-page smoke test. |
+| P1 | Keep geographic import blocked until provenance and geometry evidence are complete. | GIS/data owner; publisher resource ID, exact license, retrieval date, SHA-256 manifest, and topology report. |
+| P2 | Move rate limiting to a shared store or document accepted per-instance limitations; validate proxy trust and spoofed forwarding headers. | API/security owner; tests across multiple instances and untrusted header cases. |
+| P2 | Replace placeholder lint scripts with real ESLint/format checks and add them to CI. | Engineering owner; reproducible CI lint step. |
+| P2 | Decide whether browser clients need bearer tokens in response JSON; document cookie-only vs bearer-client contract and test leakage-safe behavior. | Auth/security owner; threat-model decision and regression tests. |
+
+## Release gate
+
+A production-ready declaration requires all of the following:
+
+- Production API database health is positively verified with a live, read-only check.
+- Web and API production deployments are aligned to the approved main commit.
+- The candidate web deployment passes root-page and critical-route smoke tests.
+- The separate preview compile error is fixed before that feature branch is considered releasable.
+- Geographic data remains unimported until the provenance HOLD is resolved.
+- CI remains green; actual linting is added before claiming lint coverage.
+
+## Actions taken by this audit
+
+- Read-only inspection of GitHub main, workflow configuration, recent commits, open PR metadata, the latest CI run, Vercel project/deployment metadata, preview build logs, and runtime error aggregates.
+- Created this audit report on a dedicated branch and PR only.
+- No application code, tests, migrations, secrets, environment variables, database records, DNS, Vercel settings, or production deployments were modified.
