@@ -1,0 +1,586 @@
+{
+  "schema_version": "1.0.0",
+  "corpus_id": "WAYNAH-HAJJAH-ADM2-CANDIDATES-2026-12",
+  "purpose": "Exploratory Arabic/English Photon query candidate list; not a gold-standard benchmark.",
+  "benchmark_role": "candidate_only",
+  "acceptance_status": "not_approved_for_scoring",
+  "coordinate_scoring_allowed": false,
+  "data_import_allowed": false,
+  "provenance": {
+    "repository_path": "data/raw/geographic/geojson/yem_admin2.geojson",
+    "git_blob_sha": "b79b21161fd706beb9926de40ebc631e66e62c58",
+    "source_valid_on": "2019-11-22",
+    "source_version": "v01",
+    "coordinate_reference": "CRS84 / WGS84 source declaration",
+    "source_origin_url": null,
+    "source_license": null,
+    "independent_review": false,
+    "limitations": [
+      "The repository snapshot identifies the source file and its internal date/version but does not establish the upstream download URL or license.",
+      "Arabic and English names are copied as supplied by the source snapshot and have not been independently verified.",
+      "No coordinates are included because district center points are not approved as independently checked routing or geocoding ground truth.",
+      "Do not use this file to import or promote geography records to VERIFIED."
+    ]
+  },
+  "case_count": 31,
+  "cases": [
+    {
+      "case_id": "YE1701",
+      "query_ar": "بكيل المير",
+      "query_en": "Bakil Al Mir",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1701"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1702",
+      "query_ar": "حرض",
+      "query_en": "Harad",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1702"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1703",
+      "query_ar": "ميدي",
+      "query_en": "Midi",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1703"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1704",
+      "query_ar": "عبس",
+      "query_en": "Abs",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1704"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1705",
+      "query_ar": "حيران",
+      "query_en": "Hayran",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1705"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1706",
+      "query_ar": "مستباء",
+      "query_en": "Mustaba",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1706"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1707",
+      "query_ar": "كشر",
+      "query_en": "Kushar",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1707"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1708",
+      "query_ar": "الجميمه",
+      "query_en": "Al Jamimah",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1708"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1709",
+      "query_ar": "كحلان الشرف",
+      "query_en": "Kuhlan Ash Sharaf",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1709"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1710",
+      "query_ar": "افلح الشام",
+      "query_en": "Aflah Ash Sham",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1710"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1711",
+      "query_ar": "خيران المحرق",
+      "query_en": "Khayran Al Muharraq",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1711"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1712",
+      "query_ar": "اسلم",
+      "query_en": "Aslam",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1712"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1713",
+      "query_ar": "قفل شمر",
+      "query_en": "Qafl Shammar",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1713"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1714",
+      "query_ar": "افلح اليمن",
+      "query_en": "Aflah Al Yaman",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1714"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1715",
+      "query_ar": "المحابشه",
+      "query_en": "Al Mahabishah",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1715"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1716",
+      "query_ar": "المفتاح",
+      "query_en": "Al Miftah",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1716"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1717",
+      "query_ar": "المغربه",
+      "query_en": "Al Maghrabah",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1717"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1718",
+      "query_ar": "كحلان عفار",
+      "query_en": "Kuhlan Afar",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1718"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1719",
+      "query_ar": "شرس",
+      "query_en": "Sharas",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1719"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1720",
+      "query_ar": "مبين",
+      "query_en": "Mabyan",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1720"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1721",
+      "query_ar": "الشاهل",
+      "query_en": "Ash Shahil",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1721"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1722",
+      "query_ar": "كعيدنه",
+      "query_en": "Ku'aydinah",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1722"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1723",
+      "query_ar": "وضره",
+      "query_en": "Wadrah",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1723"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1724",
+      "query_ar": "بني قيس الطور",
+      "query_en": "Bani Qays",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1724"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1725",
+      "query_ar": "الشغادره",
+      "query_en": "Ash Shaghadirah",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1725"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1726",
+      "query_ar": "نجره",
+      "query_en": "Najrah",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1726"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1727",
+      "query_ar": "بني العوام",
+      "query_en": "Bani Al Awam",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1727"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1728",
+      "query_ar": "مدينة حجه",
+      "query_en": "Hajjah City",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1728"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1729",
+      "query_ar": "حجه",
+      "query_en": "Hajjah",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1729"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1730",
+      "query_ar": "وشحه",
+      "query_en": "Washhah",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1730"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    },
+    {
+      "case_id": "YE1731",
+      "query_ar": "قاره",
+      "query_en": "Qarah",
+      "expected_hierarchy_source_snapshot": {
+        "governorate_ar": "حجه",
+        "governorate_en": "Hajjah",
+        "governorate_pcode": "YE17",
+        "district_pcode": "YE1731"
+      },
+      "source_snapshot": {
+        "valid_on": "2019-11-22",
+        "version": "v01"
+      },
+      "review_status": "needs_independent_review",
+      "verification_state": "unverified",
+      "coordinates_included": false
+    }
+  ]
+}

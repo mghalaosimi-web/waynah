@@ -42,7 +42,8 @@ jobs:
       - name: Validate raw geographic files without database access
         run: |
           python scripts/audit_yemen_geographic_data.py --output /tmp/waynah-geographic-audit.json
-          python -m unittest tests/test_geographic_data_audit.py
+          python -m unittest tests/test_geographic_data_audit.py tests/test_geospatial_candidate_corpus.py
+          python scripts/validate_hajjah_candidate_corpus.py
       - name: Enable Corepack
         run: corepack enable
 
