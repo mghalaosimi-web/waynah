@@ -5,13 +5,34 @@
  * CORS origins, rate limiting, and environment separation.
  */
 
-const DEFAULT_CORS_ORIGINS = [
-  'https://waynah.vercel.app',
-  'http://localhost:3000',
-  'http://localhost:3001',
-  'http://127.0.0.1:3000',
-  'http://127.0.0.1:3001',
-];
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+const DEFAULT_CORS_ORIGINS = IS_PRODUCTION
+  ? ['https://waynah.vercel.app']
+  : [
+      'https://waynah.vercel.app',
+      'http://localhost:3000',
+      'http://localhost:3001',
+      'http://127.0.0.1:3000',
+      'http://127.0.0.1:3001',
+    ];
+
+const isLoopbackOrigin = (origin: string) =>
+  /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(origin);
+
+const CONFIGURED_CORS_ORIGINS = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(
+    (origin) =>
+      Boolean(origin) &&
+      origin !== '*' &&
+      !(IS_PRODUCTION && isLoopbackOrigin(origin))
+  );
+
+const CORS_ORIGINS = Array.from(
+  new Set([...DEFAULT_CORS_ORIGINS, ...CONFIGURED_CORS_ORIGINS])
+);
 
 export const securityConfig = {
   env: process.env.NODE_ENV || 'development',
@@ -26,20 +47,18 @@ export const securityConfig = {
       : 'dev-ingestion-key-do-not-use-in-prod'),
 
   // CORS configuration
-  corsOrigins: process.env.CORS_ORIGIN
-    ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim().replace(/\/+$/, '')).filter(Boolean)
-    : DEFAULT_CORS_ORIGINS.map((origin) => origin.replace(/\/+$/, '')),
+  corsOrigins: CORS_ORIGINS,
 
   // Rate Limiting defaults (In-Memory)
   rateLimit: {
-    windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 60 * 1000, // 1 minute
+    windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 60 * 1000,
     maxRequestsProtected: Number(process.env.RATE_LIMIT_MAX_PROTECTED) || 60,
     maxRequestsPublic: Number(process.env.RATE_LIMIT_MAX_PUBLIC) || 300,
   },
 
   // Account Token Lifetimes
   accountTokens: {
-    emailVerificationExpiryMs: 24 * 60 * 60 * 1000, // 24 hours
-    passwordResetExpiryMs: 60 * 60 * 1000, // 1 hour
+    emailVerificationExpiryMs: 24 * 60 * 60 * 1000,
+    passwordResetExpiryMs: 60 * 60 * 1000,
   },
 };
