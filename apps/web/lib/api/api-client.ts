@@ -1310,6 +1310,42 @@ export class ApiClient {
   /**
    * Fetch categories list (Public API)
    */
+
+  /** Create a category through the audited admin API. */
+  public async createAdminCategory(data: {
+    nameAr: string;
+    nameEn?: string | null;
+    slug: string;
+    icon?: string | null;
+    parentId?: string | null;
+  }): Promise<ApiResponse<PlaceCategory>> {
+    return this.request<PlaceCategory>('/v1/admin/categories', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  /** Update a category through the audited admin API. */
+  public async updateAdminCategory(id: string, data: {
+    nameAr?: string;
+    nameEn?: string | null;
+    slug?: string;
+    icon?: string | null;
+    parentId?: string | null;
+  }): Promise<ApiResponse<PlaceCategory>> {
+    return this.request<PlaceCategory>(`/v1/admin/categories/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  }
+
+  /** Delete only an unused leaf category through the audited admin API. */
+  public async deleteAdminCategory(id: string): Promise<ApiResponse<{ id: string; deleted: boolean }>> {
+    return this.request<{ id: string; deleted: boolean }>(`/v1/admin/categories/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  }
+
   public async getCategories(): Promise<ApiResponse<PlaceCategory[]>> {
     return this.request<PlaceCategory[]>('/v1/search/categories');
   }
