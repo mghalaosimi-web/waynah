@@ -8,7 +8,7 @@
 - Browser geolocation is opt-in. Denial, timeout, unsupported browsers, and invalid browser coordinates leave the current viewport unchanged; the Hajjah pilot viewport is not represented as the user's location.
 - The existing low-bandwidth preference suppresses remote tile requests. The public map page also provides list-only discovery in that mode.
 - Radius circles are drawn only around a successfully acquired browser location. The radius selection continues to drive the existing spatial search callback.
-- Optional route polylines can now be passed to `MapShell` using `MapRouteData`. Invalid route vertices are discarded and a line is rendered only when at least two valid points remain. No route is generated from place records.
+- Optional route polylines can now be passed to `MapShell` using `MapRouteData`. The shared `filterValidRouteCoordinates` helper rejects null, missing, non-finite, and out-of-range WGS84 vertices; a line is rendered only when at least two valid points remain. Previous route overlays are removed before replacement. No route is generated from place records.
 
 ## Contract boundaries and deferred wiring
 
@@ -22,7 +22,7 @@ No schema or migration was changed. PostgreSQL/PostGIS remains the source of spa
 
 ## Verification record
 
-Source inspection covered the public map page, `MapShell`, map controls and preview, command-center map, geography/search services and routes, geography tests, Prisma schema, and migration inventory. The repository's current web package has no dedicated test script; the API package provides Vitest tests. A full workspace install/build/typecheck could not be run in this remote GitHub-only editing environment. Run the following from a clean checkout before merge:
+Source inspection covered the public map page, `MapShell`, map controls and preview, command-center map, geography/search services and routes, geography tests, Prisma schema, and migration inventory. The repository includes a Node built-in `node:test` contract suite at `tests/map-gis-contract.test.mjs`, invoked by the CI workflow before TypeScript checks. It covers valid/invalid marker coordinates, route-vertex filtering, supplied-route-only rendering, overlay cleanup, low-bandwidth tile suppression, radius callback propagation, and verification-state safeguards. The web package itself has no separate test script; the API package provides Vitest tests. A full workspace install/build/typecheck could not be run in this remote GitHub-only editing environment. Run the following from a clean checkout before merge:
 
 ```sh
 pnpm --filter @waynah/api test -- geo-c-search-filter.test.ts geography-foundation.test.ts geography-boundary-spatial.test.ts geography-spatial-integrity.test.ts
