@@ -17,7 +17,7 @@
     "db:deploy": "prisma migrate deploy",
     "build": "prisma generate && tsc",
     "typecheck": "prisma generate && tsc --noEmit",
-    "lint": "echo \"@waynah/database: lint ok\""
+    "lint": "pnpm dlx @biomejs/biome@2.4.4 lint src"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",
