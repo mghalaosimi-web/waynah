@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
   Container,
@@ -73,19 +73,23 @@ function MapPageContent() {
   const [categories, setCategories] = useState<PlaceCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const latestSearchId = useRef(0);
 
-  // Load Categories on mount
   useEffect(() => {
+    let mounted = true;
     async function loadCategories() {
-      const res = await apiClient.getCategories();
-      if (res.success && res.data) {
-        setCategories(res.data);
+      try {
+        const res = await apiClient.getCategories();
+        if (mounted && res.success && res.data) setCategories(res.data);
+      } catch (cause) {
+        console.warn('Unable to load map categories:', cause);
       }
     }
-    loadCategories();
+    void loadCategories();
+    return () => { mounted = false; };
   }, []);
 
-  // Fetch search places
+  // Fetch search places without allowing stale requests to overwrite newer results.
   const performSearch = useCallback(
     async (
       searchQuery: string,
@@ -93,6 +97,7 @@ function MapPageContent() {
       coords?: LocationCoords | null,
       radius: number = radiusMeters
     ) => {
+      const requestId = ++latestSearchId.current;
       setLoading(true);
       setError(null);
 
@@ -115,37 +120,45 @@ function MapPageContent() {
         params.radiusMeters = radius;
       }
 
-      const res = await apiClient.searchPlaces(params);
-      setLoading(false);
-
-      if (res.success && res.data) {
-        setPlaces(res.data);
-      } else {
-        setError(res.error || 'تعذر جلب الأماكن الجغرافية من الـ API');
+      try {
+        const res = await apiClient.searchPlaces(params);
+        if (requestId !== latestSearchId.current) return;
+        if (res.success && res.data) {
+          setPlaces(res.data);
+        } else {
+          const message = typeof res.error === 'string' ? res.error : res.error?.message;
+          setError(message || 'تعذر جلب الأماكن الجغرافية من الخدمة حالياً.');
+        }
+      } catch (cause) {
+        if (requestId !== latestSearchId.current) return;
+        const message = cause instanceof Error ? cause.message : 'تعذر الاتصال بخدمة الأماكن حالياً.';
+        setError(message);
+      } finally {
+        if (requestId === latestSearchId.current) setLoading(false);
       }
     },
     [radiusMeters]
   );
 
   useEffect(() => {
-    performSearch(initialQuery, initialCategory, location, radiusMeters);
+    void performSearch(initialQuery, initialCategory, location, radiusMeters);
   }, [initialQuery, initialCategory]);
 
-  // Convert PlaceSearchResult array to MapMarkerData array
+  // Convert PlaceSearchResult array to MapMarkerData array.
   const mapMarkers: MapMarkerData[] = places
-    .filter((p) => p.latitude !== null && p.longitude !== null && p.latitude !== undefined && p.longitude !== undefined)
-    .map((p) => ({
-      id: p.id,
-      latitude: p.latitude!,
-      longitude: p.longitude!,
-      nameAr: p.nameAr,
-      nameEn: p.nameEn,
-      categoryNameAr: p.categoryNameAr,
-      districtNameAr: p.districtNameAr || p.governorateNameAr,
-      address: p.address,
-      confidenceScore: p.confidenceScore,
-      verificationStatus: p.verificationStatus,
-      distance_meters: p.distance_meters,
+    .filter((place) => place.latitude !== null && place.longitude !== null && place.latitude !== undefined && place.longitude !== undefined)
+    .map((place) => ({
+      id: place.id,
+      latitude: place.latitude!,
+      longitude: place.longitude!,
+      nameAr: place.nameAr,
+      nameEn: place.nameEn,
+      categoryNameAr: place.categoryNameAr,
+      districtNameAr: place.districtNameAr || place.governorateNameAr,
+      address: place.address,
+      confidenceScore: place.confidenceScore,
+      verificationStatus: place.verificationStatus,
+      distance_meters: place.distance_meters,
     }));
 
   // Handlers
@@ -156,7 +169,7 @@ function MapPageContent() {
     if (selectedCategory) urlParams.set('categoryId', selectedCategory);
 
     router.push(`/map?${urlParams.toString()}`);
-    performSearch(newQuery, selectedCategory, location, radiusMeters);
+    void performSearch(newQuery, selectedCategory, location, radiusMeters);
   };
 
   const handleCategoryChange = (catId?: string) => {
@@ -166,23 +179,24 @@ function MapPageContent() {
     if (catId) urlParams.set('categoryId', catId);
 
     router.push(`/map?${urlParams.toString()}`);
-    performSearch(query, catId, location, radiusMeters);
+    void performSearch(query, catId, location, radiusMeters);
   };
 
   const handleLocationToggle = (coords: LocationCoords | null) => {
     setLocation(coords);
-    performSearch(query, selectedCategory, coords, radiusMeters);
+    void performSearch(query, selectedCategory, coords, radiusMeters);
   };
 
   const handleRadiusChange = (radius: number) => {
     setRadiusMeters(radius);
-    performSearch(query, selectedCategory, location, radius);
+    void performSearch(query, selectedCategory, location, radius);
   };
 
   const handleMapRadiusChange = (radius: number) => {
     setRadiusMeters(radius);
+    // The pilot center is a search fallback, not an assertion about the user's location.
     const origin = location || { lat: initialLat, lng: initialLng };
-    performSearch(query, selectedCategory, origin, radius);
+    void performSearch(query, selectedCategory, origin, radius);
   };
 
   const handlePlaceSelect = (placeId: string) => {
@@ -195,20 +209,18 @@ function MapPageContent() {
 
       <main className="flex-1 flex flex-col">
         <Container size="xl" className="py-6 space-y-4 flex-1 flex flex-col">
-          {/* Header & Controls Bar */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <PageHeader
               title="الخريطة المكانية التفاعلية"
               subtitle="استكشاف الأماكن والخدمات الجغرافية وتتبع المواقع بدقة عالية"
               badge={
                 <Badge variant="gold" className="font-mono">
-                  {mapMarkers.length} مكان محدد
+                  {mapMarkers.length} مكان بإحداثيات متاحة
                 </Badge>
               }
               className="mb-0 pb-0 border-b-0"
             />
 
-            {/* Controls: Low Bandwidth Toggle & Mobile View Toggle */}
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
@@ -219,7 +231,7 @@ function MapPageContent() {
                     : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100'
                 }`}
               >
-                {isMapDisabled ? '⚡ النمط النصي الخفيف مفعّل' : '📡 نمط الاتصال الخفيف (بدون خريطة)'}
+                {isMapDisabled ? 'النمط النصي الخفيف مفعّل' : 'نمط الاتصال الخفيف (بدون خريطة)'}
               </button>
 
               <div className="flex md:hidden items-center justify-center p-1 bg-slate-200 dark:bg-slate-800 rounded-xl">
@@ -232,7 +244,7 @@ function MapPageContent() {
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
-                  🗺️ الخريطة
+                  الخريطة
                 </button>
                 <button
                   type="button"
@@ -243,13 +255,12 @@ function MapPageContent() {
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
-                  📋 القائمة ({places.length})
+                  القائمة ({places.length})
                 </button>
               </div>
             </div>
           </div>
 
-          {/* SearchBar */}
           <SearchBar
             onSearch={handleSearchSubmit}
             onLocationToggle={handleLocationToggle}
@@ -262,21 +273,20 @@ function MapPageContent() {
             <UncertaintyNotice type="UNSATISFIED" message="بعض سجلات الأرشيف لا تمتلك إحداثيات مؤكدة بعد؛ ستظل متاحة في القائمة ولن نعرضها كنقاط جغرافية تخمينية." />
           )}
 
-          {/* Toggle Filter Button */}
           <div className="flex items-center justify-between text-xs">
             <button
               type="button"
               onClick={() => setShowFilters(!showFilters)}
               className="flex items-center gap-1.5 font-bold text-primary-600 dark:text-primary-400 hover:underline"
+              aria-expanded={showFilters}
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 010 4m-6 8a2 2 0 100-4m0 4a2 2 0 010-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 010-4m0 4v2m0-6V4" />
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m-6 8a2 2 0 100-4m0 4a2 2 0 010-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 010-4m0 4v2m0-6V4" />
               </svg>
               <span>{showFilters ? 'إخفاء خيارات الفلترة' : 'تخصيص الفلترة والنطاق'}</span>
             </button>
           </div>
 
-          {/* Filters Drawer */}
           {showFilters && (
             <SearchFilters
               categories={categories}
@@ -289,12 +299,11 @@ function MapPageContent() {
             />
           )}
 
-          {/* Low Bandwidth Warning Banner if map is disabled */}
           {isMapDisabled && (
             <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-2xl text-xs text-amber-900 dark:text-amber-200 flex items-center justify-between">
               <div>
-                <span className="font-bold block text-sm mb-0.5">📡 نمط الاستكشاف النصي الخفيف (Low-Bandwidth)</span>
-                <p>تم إيقاف بلاطات الخريطة لتوفير البيانات. الاستكشاف والتصفح وتفاصيل الأماكن تعمل بالكامل عبر القائمة.</p>
+                <span className="font-bold block text-sm mb-0.5">نمط الاستكشاف النصي الخفيف</span>
+                <p>تم إيقاف بلاطات الخريطة لتوفير البيانات. الاستكشاف والتصفح وتفاصيل الأماكن تعمل عبر القائمة.</p>
               </div>
               <button
                 type="button"
@@ -306,19 +315,21 @@ function MapPageContent() {
             </div>
           )}
 
-          {/* Main Content Area: Split View Desktop / Responsive View Mobile */}
+          {!loading && error && (
+            <ErrorState
+              title="تعذر تحميل الأماكن"
+              message={error}
+              onRetry={() => void performSearch(query, selectedCategory, location, radiusMeters)}
+            />
+          )}
+
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1 min-h-[500px] pt-2">
-            {/* List Side Panel */}
             <div className={`${isMapDisabled ? 'lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4' : 'lg:col-span-1 space-y-4 overflow-y-auto max-h-[600px] pr-1 scrollbar-thin'} ${mobileView === 'map' && !isMapDisabled ? 'hidden lg:block' : 'block'}`}>
               {!isMapDisabled && (
                 <div className="flex items-center justify-between text-xs font-bold text-slate-500 pb-1 border-b border-slate-200 dark:border-slate-800">
                   <span>نتائج التصفح المكاني ({places.length})</span>
                   {selectedPlaceId && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedPlaceId(null)}
-                      className="text-primary-600 hover:underline"
-                    >
+                    <button type="button" onClick={() => setSelectedPlaceId(null)} className="text-primary-600 hover:underline">
                       إلغاء التحديد
                     </button>
                   )}
@@ -327,21 +338,13 @@ function MapPageContent() {
 
               {loading && (
                 <div className="space-y-3">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="p-4 border border-slate-200 dark:border-slate-800 rounded-xl space-y-2 bg-white dark:bg-slate-900">
+                  {[1, 2, 3, 4].map((index) => (
+                    <div key={index} className="p-4 border border-slate-200 dark:border-slate-800 rounded-xl space-y-2 bg-white dark:bg-slate-900">
                       <Skeleton variant="text" className="h-5 w-3/4" />
                       <Skeleton variant="text" className="h-4 w-1/2" />
                     </div>
                   ))}
                 </div>
-              )}
-
-              {!loading && error && (
-                <ErrorState
-                  title="خطأ في تحميل الأماكن"
-                  message={error}
-                  onRetry={() => performSearch(query, selectedCategory, location, radiusMeters)}
-                />
               )}
 
               {!loading && !error && places.length > 0 && (
@@ -365,7 +368,7 @@ function MapPageContent() {
                           address={place.address}
                           distanceMeters={place.distance_meters}
                           confidenceScore={place.confidenceScore}
-                          status={place.verificationStatus || 'AUTO_APPROVED'}
+                          status={place.verificationStatus || 'UNSPECIFIED'}
                           onViewDetails={() => handlePlaceSelect(place.id)}
                         />
                       </div>
@@ -382,7 +385,6 @@ function MapPageContent() {
               )}
             </div>
 
-            {/* Map Container Viewport (Hidden if isMapDisabled is true) */}
             {!isMapDisabled && (
               <div className={`lg:col-span-2 relative ${mobileView === 'list' ? 'hidden lg:block' : 'block'}`}>
                 <MapShell
@@ -390,7 +392,7 @@ function MapPageContent() {
                   zoom={12}
                   markers={mapMarkers}
                   selectedMarkerId={selectedPlaceId}
-                  onMarkerSelect={(m) => setSelectedPlaceId(m ? m.id : null)}
+                  onMarkerSelect={(marker) => setSelectedPlaceId(marker ? marker.id : null)}
                   onLocationFound={(coords) => setLocation({ lat: coords.latitude, lng: coords.longitude })}
                   onRadiusChange={handleMapRadiusChange}
                   height="h-[550px] lg:h-[650px]"
