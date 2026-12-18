@@ -25,18 +25,19 @@ export interface MapMarkerData {
 }
 
 /**
- * Validates latitude and longitude values strictly within valid geographic bounds.
+ * Validates WGS84 latitude/longitude values.
+ * Coordinates must be finite numbers and must not be coerced from strings.
  */
 export function isValidCoordinate(lat?: number | null, lng?: number | null): boolean {
-  if (lat === undefined || lat === null || lng === undefined || lng === null) return false;
   if (typeof lat !== 'number' || typeof lng !== 'number') return false;
-  if (isNaN(lat) || isNaN(lng)) return false;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
   return lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
 }
 
 /**
  * Filters array of marker items, discarding any item with invalid or missing coordinates.
+ * Null, partial, non-finite, and out-of-range locations never become map markers.
  */
 export function filterValidMarkers(markers: MapMarkerData[]): MapMarkerData[] {
-  return markers.filter((m) => isValidCoordinate(m.latitude, m.longitude));
+  return markers.filter((marker) => isValidCoordinate(marker.latitude, marker.longitude));
 }
