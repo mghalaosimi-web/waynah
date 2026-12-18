@@ -81,6 +81,17 @@ test('missing verification state is displayed as unspecified, not auto-approved'
   assert.doesNotMatch(page, /verificationStatus \|\| 'AUTO_APPROVED'/);
 });
 
+test('admin geography uses the existing district-detail GeoJSON contract', () => {
+  const page = read('../apps/web/app/admin/geography/page.tsx');
+  const api = read('../apps/web/lib/api/api-client.ts');
+  const route = read('../apps/api/src/routes/v1/geography.routes.ts');
+  assert.match(api, /export interface DistrictDetailData/);
+  assert.match(api, /boundaryGeoJson\?: any \| null/);
+  assert.match(page, /boundaryGeoJson=\{selectedDistrictDetail\.boundaryGeoJson\}/);
+  assert.match(route, /router\.get\('\/districts\/:id'/);
+  assert.match(route, /getDistrictDetailsById\(id\)/);
+});
+
 test('map UI handles latest-request wins, search errors, and external tile failures', () => {
   const page = read('../apps/web/app/(public)/map/page.tsx');
   const shell = read('../apps/web/lib/maps/map-shell.tsx');
