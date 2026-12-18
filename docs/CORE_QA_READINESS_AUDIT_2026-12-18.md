@@ -93,3 +93,45 @@ A production-ready declaration requires all of the following:
 - GitHub Actions CI for the PR was queued at the time of the follow-up check; no PR CI conclusion is claimed yet.
 - Vercel's `waynah` and `waynah-api` checks on the audit PR reported **deployment rate limited — retry in 24 hours**. These are platform quota failures, not application build/test results. No deployment was attempted manually.
 - The main-branch CI success cited above remains the latest completed verification for the audited main SHA.
+
+
+## Live follow-up verification — 2026-12-18 02:28 UTC
+
+This section supersedes only the corresponding unresolved observations above; the original audit snapshot is retained for traceability.
+
+### Production API database health
+
+- A live read-only fetch of `https://waynah-api.vercel.app/health` returned `success: true`, `data.status: "ok"`, and `data.database.connected: true`.
+- The response also returned a PostGIS version string (`3.5.7`) and PostgreSQL major version `17`, demonstrating that this health handler completed its database/PostGIS metadata check at **2026-12-18T02:28:54.513Z**.
+- This closes the earlier P0 health-evidence gap for the sampled instant. It does not prove sustained availability, validate every database query path, or replace monitoring.
+
+### Current production deployment alignment
+
+- The latest inspected `main` CI run remains run [50204149294](https://github.com/mghalaosimi-web/waynah/actions/runs/50204149294), head `fc5a79a87f50c3961b6d1d1263c53ca5d181331b`, conclusion **success**; all 12 substantive workflow steps completed successfully.
+- Current production web deployment is READY: [deployment](https://vercel.com/mghalaosimi-webs-projects/waynah/59kDUnD3AXjvcL8vF66oYAMvTSTF), SHA `9aeefa533c17c8ea1ebdb8bf3bda09ab4b7fd65f`.
+- Current production API deployment is READY: [deployment](https://vercel.com/mghalaosimi-webs-projects/waynah-api/ABcuprV1eka1YzNmBxFq9r78oWca), SHA `b28b3c69832f9393dba0450501c386e7682e9c69`.
+- Both deployed SHAs are ancestors of the CI-verified main SHA, but neither equals it. Production is therefore serving older commits than the inspected main head. No deployment was triggered.
+- Vercel runtime error aggregation for the last 24 hours returned no error clusters for either project. This is a bounded observation, not proof of zero user-visible failures.
+
+### Audit PR state
+
+- PR [#54](https://github.com/mghalaosimi-web/waynah/pull/54) remains open and Draft; the GitHub issue endpoint reported two comments, but no submitted reviews or inline review threads were present at this check.
+- No PR CI conclusion was asserted from the previous queued observation; the current main CI evidence above is separate from PR validation.
+
+### Remaining release blockers and owner decisions
+
+1. **P1 — Production deployment alignment:** release owner must review the current main diff and deploy deliberately; this audit does not authorize release.
+2. **P1 — Separate preview compile failure:** the previously observed `Menu is not defined` failure belongs to `feat/waynah-reference-workspace-ui`; its current branch/preview state still needs a fresh branch-specific check before release.
+3. **P1 — Geographic provenance HOLD:** unchanged. No import, geometry promotion, or VERIFIED transition is approved.
+4. **P2 — Distributed rate limiting and proxy trust:** current middleware still uses a process-local Map and reads forwarding headers directly. A safe shared store and trusted-proxy contract are not configured in this workstream; changing enforcement without those deployment decisions could break clients or create false trust.
+5. **P2 — Real lint gate:** package lint scripts remain echo placeholders. Introducing ESLint safely requires selecting compatible versions/configuration and updating the lockfile plus CI; no package installation or lockfile mutation was possible in this GitHub-only editing pass.
+6. **P2 — Auth token response contract:** raw session tokens are returned in JSON as well as HttpOnly cookies. No change was made because the supported bearer-client contract and browser storage behavior require an explicit owner/security decision.
+
+### Work performed in this follow-up
+
+- Rechecked the production health endpoint live and received a positive database/PostGIS health payload.
+- Rechecked Vercel production deployment records and runtime error aggregates for both projects.
+- Rechecked the exact main CI run and all substantive job-step conclusions.
+- Rechecked PR #54 review submissions and inline threads.
+- Inspected current API rate-limiter and package lint scripts. No code changes were made because the safe remediation requires a shared-store/proxy decision or dependency/lockfile work that could not be validated in this environment.
+- No production settings, secrets, database rows, migrations, deployments, or geographic verification states were modified.
