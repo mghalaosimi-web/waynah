@@ -24,7 +24,7 @@ test('workspace exposes all seven reference modes and twelve presentation slides
   assert.equal((ui.match(/tag: '\d{2} \/ 12'/g) ?? []).length, 12);
   assert.match(ui, /titleAr: \"وَيْنَه؟/);
   assert.match(ui, /titleEn: \"WAYNAH/);
-  assert.match(ui, /isAr \? SLIDES\\[slide\\]\\.titleAr/);
+  assert.match(ui, /isAr \? SLIDES\[slide\]\.titleAr/);
   assert.match(ui, /bulletsEn/);
 });
 
