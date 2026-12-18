@@ -21,8 +21,11 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
       return <Badge variant="warning">مراجعة يدوية</Badge>;
     case 'CONFLICT':
       return <Badge variant="error">تعارض بيانات</Badge>;
+    case 'UNSPECIFIED':
+      return <Badge variant="secondary">حالة التوثيق غير محددة</Badge>;
     case 'PENDING':
-    default:
       return <Badge variant="secondary">قيد المعالجة</Badge>;
+    default:
+      return <Badge variant="secondary">حالة التوثيق غير محددة</Badge>;
   }
 };
