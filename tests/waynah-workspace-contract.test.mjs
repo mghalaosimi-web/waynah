@@ -11,9 +11,6 @@ test('WAYNAH reference workspace preserves all 40 discovered Hajjah archive reco
   assert.match(data, /verificationStatus: 'discovered'/);
   assert.match(data, /latitude: null, longitude: null/);
   assert.match(data, /businessRecordsVerified: 0/);
-  assert.match(data, /export const REFERENCE_DEMO_PLACES/);
-  assert.equal((data.match(/id: 'p[1-9]'/g) ?? []).length, 9);
-  assert.match(data, /illustrativeDemoPlaces: 9/);
   assert.match(data, /sourceRef: f\[10\]/);
   assert.match(data, /ratingPublic: Number\.isFinite\(rating\) \? rating : null/);
   assert.match(data, /phonePublic: f\[17\]/);
@@ -33,9 +30,6 @@ test('archive coordinates are never fabricated and discovered records are exclud
   assert.match(ui, /The 40 archive records have null coordinates/);
   assert.match(ui, /Directory metadata at capture — unverified/);
   assert.match(ui, /phone_public_unverified/);
-  assert.match(ui, /REFERENCE_DEMO_PLACES/);
-  assert.match(ui, /excluded from the discovered archive and map markers/);
-  assert.match(ui, /HAJJAH_DISTRICTS.map\(d/);
 });
 
 test('archive source references and 31 district reference entries are present', () => {
@@ -43,4 +37,11 @@ test('archive source references and 31 district reference entries are present', 
     assert.match(data, new RegExp(source));
   }
   assert.match(data, /'washhah','وشحة','Washhah'/);
+});
+
+test('illustrative fixtures remain explicitly labeled and separate from discovered records', () => {
+  assert.match(data, /demoStatus: 'demo_reviewed'/);
+  assert.match(data, /demoStatus: 'not_verified'/);
+  assert.match(ui, /Not operational data/);
+  assert.match(ui, /لا تدخل في أرشيف الأماكن المكتشفة أو علامات الخريطة/);
 });
