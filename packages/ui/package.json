@@ -14,7 +14,7 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "lint": "echo \"@waynah/ui: lint ok\""
+    "lint": "pnpm dlx @biomejs/biome@2.4.4 lint src"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
