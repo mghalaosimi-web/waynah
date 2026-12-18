@@ -41,3 +41,31 @@ export function isValidCoordinate(lat?: number | null, lng?: number | null): boo
 export function filterValidMarkers(markers: MapMarkerData[]): MapMarkerData[] {
   return markers.filter((marker) => isValidCoordinate(marker.latitude, marker.longitude));
 }
+
+/**
+ * Keeps only valid WGS84 vertices from externally supplied route geometry.
+ * This function does not infer, interpolate, or repair missing coordinates.
+ */
+export function filterValidRouteCoordinates(
+  coordinates?: ReadonlyArray<GeoPoint | null | undefined> | null,
+): GeoPoint[] {
+  if (!Array.isArray(coordinates)) return [];
+  return coordinates.filter(
+    (point): point is GeoPoint =>
+      point !== null &&
+      point !== undefined &&
+      isValidCoordinate(point.latitude, point.longitude),
+  );
+}
+
+/**
+ * A route supplied by a trusted application/API contract. Coordinates are WGS84.
+ * Invalid points are discarded at render time; no route is inferred from place data.
+ */
+export interface MapRouteData {
+  id: string;
+  /** Raw provider vertices may be absent or null; the renderer validates every vertex. */
+  coordinates: ReadonlyArray<GeoPoint | null | undefined>;
+  label?: string;
+  color?: string;
+}

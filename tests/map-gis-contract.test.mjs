@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { filterValidMarkers, isValidCoordinate } from '../apps/web/lib/maps/map-types.ts';
+import {
+  filterValidMarkers,
+  filterValidRouteCoordinates,
+  isValidCoordinate,
+} from '../apps/web/lib/maps/map-types.ts';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -32,12 +36,46 @@ test('marker filtering preserves valid records and discards invalid or partial p
   assert.deepEqual(filterValidMarkers(markers).map((marker) => marker.id), ['valid']);
 });
 
-test('pilot viewport center is not treated as current user location or as a route origin', () => {
+test('route coordinate filtering rejects null, partial, non-finite, and out-of-range vertices', () => {
+  const route = [
+    { latitude: 15.695, longitude: 43.5975 },
+    null,
+    undefined,
+    { latitude: 15, longitude: Number.NaN },
+    { latitude: 91, longitude: 43 },
+    { latitude: 15.7, longitude: 43.6 },
+  ];
+  assert.deepEqual(filterValidRouteCoordinates(route), [
+    { latitude: 15.695, longitude: 43.5975 },
+    { latitude: 15.7, longitude: 43.6 },
+  ]);
+  assert.deepEqual(filterValidRouteCoordinates(null), []);
+  assert.deepEqual(filterValidRouteCoordinates(undefined), []);
+});
+
+test('MapRouteData accepts nullable external vertices for runtime validation', () => {
+  const types = read('../apps/web/lib/maps/map-types.ts');
+  assert.match(types, /coordinates:\s*ReadonlyArray<GeoPoint\s*\|\s*null\s*\|\s*undefined>/);
+  const shell = read('../apps/web/lib/maps/map-shell.tsx');
+  assert.match(shell, /filterValidRouteCoordinates\(route\.coordinates\)/);
+});
+
+test('route rendering uses only supplied route geometry and removes previous overlays', () => {
+  const shell = read('../apps/web/lib/maps/map-shell.tsx');
+  assert.match(shell, /routes\?: MapRouteData\[\]/);
+  assert.match(shell, /filterValidRouteCoordinates\(route\.coordinates\)/);
+  assert.match(shell, /L\.polyline\(points/);
+  assert.match(shell, /L\.featureGroup\(routeLayers\)/);
+  assert.match(shell, /map\.removeLayer\(routesLayerRef\.current\)/);
+  assert.match(shell, /if \(points\.length < 2\) return \[\]/);
+});
+
+test('pilot viewport center is not treated as current user location or route origin', () => {
   const shell = read('../apps/web/lib/maps/map-shell.tsx');
   assert.match(shell, /useState<GeoPoint \| null>\(null\)/);
   assert.match(shell, /if \(!userLocation\) return;/);
   assert.match(shell, /setUserLocation\(coords\)/);
-  assert.doesNotMatch(shell, /L\.polyline\(/);
+  assert.match(shell, /HAJJAH_CENTER/);
 });
 
 test('missing verification state is displayed as unspecified, not auto-approved', () => {
@@ -50,6 +88,17 @@ test('missing verification state is displayed as unspecified, not auto-approved'
   assert.doesNotMatch(page, /verificationStatus \|\| 'AUTO_APPROVED'/);
 });
 
+test('admin geography uses the existing district-detail GeoJSON contract', () => {
+  const page = read('../apps/web/app/admin/geography/page.tsx');
+  const api = read('../apps/web/lib/api/api-client.ts');
+  const route = read('../apps/api/src/routes/v1/geography.routes.ts');
+  assert.match(api, /export interface DistrictDetailData/);
+  assert.match(api, /boundaryGeoJson\?: any \| null/);
+  assert.match(page, /boundaryGeoJson=\{selectedDistrictDetail\.boundaryGeoJson\}/);
+  assert.match(route, /router\.get\('\/districts\/:id'/);
+  assert.match(route, /getDistrictDetailsById\(id\)/);
+});
+
 test('map UI handles latest-request wins, search errors, and external tile failures', () => {
   const page = read('../apps/web/app/(public)/map/page.tsx');
   const shell = read('../apps/web/lib/maps/map-shell.tsx');
@@ -58,6 +107,11 @@ test('map UI handles latest-request wins, search errors, and external tile failu
   assert.match(page, /finally/);
   assert.match(shell, /tileerror/);
   assert.match(shell, /إعادة المحاولة/);
+  assert.match(shell, /if \(lowBandwidth\) return;/);
+  assert.match(shell, /if \(!userLocation\) return;/);
+  assert.match(shell, /onRadiusChange\?\.\(radius \* 1000\)/);
+  assert.match(page, /isMapDisabled/);
+  assert.match(page, /mobileView === 'list'/);
 });
 
 test('Leaflet CSS is served from the installed dependency, not an external stylesheet host', () => {
