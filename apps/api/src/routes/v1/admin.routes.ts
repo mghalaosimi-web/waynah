@@ -711,6 +711,20 @@ export function createAdminRouter(prismaClient: PrismaClient = defaultPrisma) {
 
 
 
+
+  /**
+   * GET /v1/admin/categories
+   * Returns the canonical category hierarchy for authorized administrators.
+   */
+  router.get('/categories', requirePermission(PERMISSIONS.ADMIN_CATEGORIES_READ), async (c) => {
+    try {
+      const categories = await adminService.listCategories();
+      return c.json(ApiResponse.success(categories, { count: categories.length }));
+    } catch (_err) {
+      return c.json(ApiResponse.error('تعذر جلب التصنيفات', 'CATEGORY_LIST_FAILED'), 500);
+    }
+  });
+
   /**
    * POST /v1/admin/categories
    * Creates a category. Requires admin.categories.write.
