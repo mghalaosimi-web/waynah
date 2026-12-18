@@ -67,7 +67,7 @@ export interface PlaceSearchResult {
 
 export type AdminPlaceStatus = 'VERIFIED' | 'UNVERIFIED' | 'CLAIMED' | 'REPORTED' | 'CLOSED';
 
-export interface AdminPlaceListItem extends PlaceSearchResult {
+export interface AdminPlaceListItem extends Omit<PlaceSearchResult, 'category' | 'district'> {
   verificationStatus: AdminPlaceStatus;
   updatedAt: string;
   category?: { id: string; nameAr: string; nameEn?: string | null; slug: string } | null;
