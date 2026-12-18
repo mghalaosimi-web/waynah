@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
   Activity, ArrowLeft, Building2, CheckCircle2, ChevronDown,
   ChevronLeft, ChevronRight, Compass, Download, ExternalLink, FileText,
-  Globe2, Heart, Home, Languages, Layers3, Map, MapPin, MapPinned, Menu, Moon,
+  Globe2, Heart, Home, Languages, Layers3, Map, MapPin, MapPinned, Maximize2, Menu, Moon,
   Navigation, Presentation, Search, ShieldAlert, ShieldCheck, ShoppingBag,
   Sun, Store, WifiOff
 } from 'lucide-react';
@@ -83,7 +83,15 @@ function StatusPill({ children }: { children: React.ReactNode }) {
 }
 
 function LogoMark() {
-  return <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E3A8A] text-white shadow-sm"><MapPin className="h-5 w-5 fill-white/10" /><span className="sr-only">WAYNAH</span></div>;
+  return (
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1E3A8A] text-white shadow-sm">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" role="img" aria-label="WAYNAH">
+        <path d="M20 3C12.268 3 6 9.268 6 17C6 26.8 20 37 20 37C20 37 34 26.8 34 17C34 9.268 27.732 3 20 3Z" fill="#FFFFFF" fillOpacity="0.16" stroke="#FFFFFF" strokeWidth="2.5"/>
+        <circle cx="20" cy="16.5" r="5.5" fill="#D97706"/>
+        <path d="M20 12.5L22.2 16.5L20 20.5L17.8 16.5L20 12.5Z" fill="#FFFFFF"/>
+      </svg>
+    </div>
+  );
 }
 
 export default function WaynahWorkspace() {
@@ -198,9 +206,9 @@ export default function WaynahWorkspace() {
   );
 
   const appMode = (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="-mx-3 grid gap-5 sm:mx-0 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="flex justify-center">
-        <div className="h-[min(780px,calc(100vh-150px))] min-h-[650px] w-full max-w-[400px] overflow-hidden rounded-[34px] border-[9px] border-slate-900 bg-white shadow-2xl dark:border-black">{renderPhoneContent()}</div>
+        <div className="h-[calc(100vh-180px)] min-h-[480px] w-full max-w-[400px] overflow-hidden rounded-none border-0 bg-white shadow-none dark:border-black sm:h-[min(780px,calc(100vh-150px))] sm:min-h-[650px] sm:rounded-[34px] sm:border-[9px] sm:border-slate-900 sm:shadow-2xl">{renderPhoneContent()}</div>
       </div>
       <aside className="space-y-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"><h2 className="text-sm font-black text-[#1E3A8A] dark:text-blue-200">{t('مسارات التطبيق','App flows')}</h2><p className="mt-1 text-xs leading-6 text-slate-500">{t('انتقل مباشرة إلى الشاشات الأساسية والوحدات الواردة في ملف المرجع.','Jump to the main screens and modules listed in the reference.')}</p><div className="mt-3 grid grid-cols-2 gap-2">{([['home','الرئيسية'],['explore','الاستكشاف'],['categories','التصنيفات'],['map','الخريطة'],['favorites','المفضلة'],['marketplace','السوق'],['business_register','تسجيل نشاط'],['account','الحساب'],['trip_planner','الرحلات'],['contributions','المساهمات']] as [Screen,string][]).map(([id,label])=><button key={id} onClick={()=>setScreen(id)} className={'rounded-xl border px-3 py-2 text-[10px] font-bold '+(screen===id?'border-[#1E3A8A] bg-blue-50 text-[#1E3A8A] dark:bg-blue-500/10 dark:text-blue-200':'border-slate-200 text-slate-600 hover:border-amber-400 dark:border-slate-700 dark:text-slate-300')}>{label}</button>)}</div></div>
@@ -248,7 +256,7 @@ export default function WaynahWorkspace() {
           <div className="mx-auto flex min-h-14 max-w-7xl items-center justify-between gap-3 px-3 sm:px-5">
             <button onClick={()=>{setMode('app');setScreen('home')}} className="flex shrink-0 items-center gap-2.5 text-start"><LogoMark/><span className="leading-tight"><span className="flex items-center gap-1.5 text-sm font-black text-[#1E3A8A] dark:text-blue-200">وَيْنَه؟ <span className="text-[10px] tracking-widest text-[#D97706]">WAYNAH</span></span><span className="hidden text-[9px] text-slate-500 sm:block">{t('دليلك الموثوق أينما كنت في اليمن','Your Trusted Guide, Wherever You Are in Yemen')}</span></span></button>
             <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 overflow-x-auto rounded-xl bg-slate-50 p-1 xl:flex dark:bg-slate-900">{MODES.map(m=><button key={m.id} onClick={()=>setMode(m.id)} className={'whitespace-nowrap rounded-lg px-2.5 py-2 text-[10px] font-bold transition '+(mode===m.id?'bg-[#1E3A8A] text-white shadow-sm':'text-slate-500 hover:bg-white hover:text-[#1E3A8A] dark:hover:bg-slate-800')}>{t(m.ar,m.en)}</button>)}</nav>
-            <div className="flex shrink-0 items-center gap-1.5"><button onClick={()=>setLowBandwidth(v=>{const next=!v;try{localStorage.setItem('waynah_low_bandwidth',String(next));window.dispatchEvent(new CustomEvent('waynah:low-bandwidth-change',{detail:{enabled:next}}));}catch{}return next;})} className={'hidden items-center gap-1 rounded-lg border px-2 py-2 text-[10px] font-bold md:flex '+(lowBandwidth?'border-amber-400 bg-amber-50 text-amber-800':'border-slate-200 text-slate-500 dark:border-slate-700')}><WifiOff className="h-3.5 w-3.5"/><span>{t('توفير البيانات','Low data')}</span></button><button onClick={()=>setDark(v=>!v)} className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" aria-label="Toggle dark mode">{dark?<Sun className="h-4 w-4"/>:<Moon className="h-4 w-4"/>}</button><button onClick={()=>setLang(v=>v==='ar'?'en':'ar')} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 text-[10px] font-bold text-[#1E3A8A] dark:border-slate-700 dark:bg-slate-800 dark:text-blue-200"><Languages className="h-3.5 w-3.5"/>{lang==='ar'?'EN':'عربي'}</button></div>
+            <div className="flex shrink-0 items-center gap-1.5"><button onClick={()=>setLowBandwidth(v=>{const next=!v;try{localStorage.setItem('waynah_low_bandwidth',String(next));window.dispatchEvent(new CustomEvent('waynah:low-bandwidth-change',{detail:{enabled:next}}));}catch{}return next;})} className={'hidden items-center gap-1 rounded-lg border px-2 py-2 text-[10px] font-bold md:flex '+(lowBandwidth?'border-amber-400 bg-amber-50 text-amber-800':'border-slate-200 text-slate-500 dark:border-slate-700')}><WifiOff className="h-3.5 w-3.5"/><span>{t('توفير البيانات','Low data')}</span></button><button onClick={()=>setDark(v=>!v)} className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" aria-label="Toggle dark mode">{dark?<Sun className="h-4 w-4"/>:<Moon className="h-4 w-4"/>}</button><button onClick={()=>{if(document.fullscreenElement){void document.exitFullscreen();}else{void document.documentElement.requestFullscreen?.();}}} className="hidden rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 md:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" aria-label={t('ملء الشاشة','Fullscreen')} title={t('ملء الشاشة','Fullscreen')}><Maximize2 className="h-4 w-4"/></button><button onClick={()=>setLang(v=>v==='ar'?'en':'ar')} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 text-[10px] font-bold text-[#1E3A8A] dark:border-slate-700 dark:bg-slate-800 dark:text-blue-200"><Languages className="h-3.5 w-3.5"/>{lang==='ar'?'EN':'عربي'}</button></div>
           </div>
           <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 pb-2 xl:hidden">{MODES.map(m=><button key={m.id} onClick={()=>setMode(m.id)} className={'shrink-0 rounded-lg px-3 py-2 text-[10px] font-bold '+(mode===m.id?'bg-[#1E3A8A] text-white':'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300')}>{t(m.ar,m.en)}</button>)}</nav>
         </header>

@@ -45,3 +45,10 @@ test('illustrative fixtures remain explicitly labeled and separate from discover
   assert.match(ui, /Not operational data/);
   assert.match(ui, /لا تدخل في أرشيف الأماكن المكتشفة أو علامات الخريطة/);
 });
+
+test('reference brand mark and mobile app frame remain aligned with the uploaded design', () => {
+  assert.match(ui, /M20 3C12\.268 3 6 9\.268 6 17/);
+  assert.match(ui, /fill="#D97706"/);
+  assert.match(ui, /h-\[calc\(100vh-180px\)\]/);
+  assert.match(ui, /requestFullscreen/);
+});
