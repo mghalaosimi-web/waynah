@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "echo \"@waynah/web: lint ok\"",
+    "lint": "pnpm dlx @biomejs/biome@2.4.4 lint app components lib",
     "dev": "next dev"
   },
   "dependencies": {
