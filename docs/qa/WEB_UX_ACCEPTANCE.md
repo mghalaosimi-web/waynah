@@ -29,11 +29,12 @@ These are source-contract integration guards. They are **not** Playwright tests 
 
 ## Known source-level risks to verify in a browser
 
-- The favorites page still contains legacy emerald/green utility classes, inconsistent with the current navy/amber product identity.
-- Admin dashboard surfaces also contain legacy emerald styling.
+- ~~The favorites page still contains legacy emerald/green utility classes, inconsistent with the current navy/amber product identity.~~ Resolved on 2026-12-30: aligned to official navy (`#0F2958` / `#1E3A8A`) and amber (`#D97706`) tokens.
+- ~~Admin dashboard surfaces also contain legacy emerald styling.~~ Resolved on 2026-12-30: header banner and primary CTA aligned to navy/amber; unified `apps/web/app/admin/layout.tsx` added and legacy `apps/web/src/app/` removed.
 - The map's low-bandwidth preference uses browser storage; verify graceful behavior when storage is unavailable or blocked.
 - Authenticated routes require a valid session and role; do not use production credentials in automated browser runs.
 - Browser checks must distinguish an unavailable API from an empty successful response and must never treat demo content as verified directory data.
+- Production `https://waynah-api.vercel.app` currently returns HTTP 402 (`DEPLOYMENT_DISABLED` on Vercel); owner must restore/unpause the Vercel deployment or redeploy to a free-tier host before live production API verification can complete.
 
 ## Acceptance rules
 

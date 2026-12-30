@@ -10,7 +10,7 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Brand Info */}
           <div className="md:col-span-2 space-y-4">
-            <WaynahLogo size="lg" showBadge={false} />
+            <WaynahLogo size="lg" showBadge={false} tone="light" />
             <p className="text-sm text-slate-400 max-w-md leading-relaxed">
               منصة استكشاف الأماكن والخدمات المحلية (وَيْنَه؟ — WAYNAH). تصميم محلي هادئ يساعد الجماهير على اكتشاف الأماكن المكانية والخدمات الموثوقة بدقة واستمرارية.
             </p>

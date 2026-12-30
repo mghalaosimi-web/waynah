@@ -61,7 +61,7 @@ export const ThemePicker: React.FC = () => {
 
   return (
     <div className="relative inline-block text-right">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="إعدادات العرض" className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm">
         <span className="w-3 h-3 rounded-full bg-navy" />
         <span className="hidden sm:inline">العرض</span>
         <span aria-hidden="true">⌄</span>

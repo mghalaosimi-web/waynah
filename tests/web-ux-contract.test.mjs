@@ -75,3 +75,17 @@ test('admin dashboard keeps API error handling and filters invalid map coordinat
   assert.match(page, /mapError/);
   assert.match(page, /unmappedCount/);
 });
+
+test('route-tree duplication is removed and unified admin layout exists', () => {
+  assert.equal(existsSync(join(root, 'apps/web/src/app')), false);
+  assert.equal(existsSync(join(root, 'apps/web/app/(admin)')), false);
+  assert.ok(existsSync(join(root, 'apps/web/app/admin/layout.tsx')));
+});
+
+test('UI Button preserves direct flex children and Footer uses light logo tone', () => {
+  const button = read('packages/ui/src/primitives/Button.tsx');
+  const footer = read('apps/web/components/layout/Footer.tsx');
+  assert.doesNotMatch(button, /<span>\{children\}<\/span>/);
+  assert.match(footer, /tone="light"/);
+});
+
