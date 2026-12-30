@@ -75,7 +75,7 @@ export default function ClientFavoritesPage() {
       <Card className="p-6 bg-white dark:bg-slate-850 border-slate-200/80 dark:border-slate-800 space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400">
+            <div className="p-3 rounded-2xl bg-[#0F2958]/10 dark:bg-[#0F2958]/40 text-[#0F2958] dark:text-amber-300">
               <Bookmark className="w-6 h-6" />
             </div>
             <div>
@@ -89,16 +89,16 @@ export default function ClientFavoritesPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Badge variant="emerald" size="sm" className="font-mono">
+            <Badge variant="default" size="sm" className="font-mono bg-[#0F2958]/10 text-[#0F2958] dark:bg-amber-500/15 dark:text-amber-300">
               {loading ? '...' : `${favorites.length} مكان محفوظ`}
             </Badge>
           </div>
         </div>
 
         {/* Public ↔ Client Integration Banner */}
-        <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 text-xs space-y-2">
-          <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-300 font-bold">
-            <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+        <div className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/20 text-xs space-y-2">
+          <div className="flex items-center gap-2 text-[#0F2958] dark:text-amber-300 font-bold">
+            <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
             <span>كيف تقوم بحفظ الأماكن في المفضلة؟</span>
           </div>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -144,7 +144,7 @@ export default function ClientFavoritesPage() {
             action={
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                 <Link href="/search">
-                  <Button variant="primary" size="md" className="gap-2 font-extrabold rounded-xl bg-emerald-600 hover:bg-emerald-700 w-full sm:w-auto">
+                  <Button variant="primary" size="md" className="gap-2 font-extrabold rounded-xl bg-[#0F2958] hover:bg-[#1E3A8A] w-full sm:w-auto">
                     <Search className="w-4 h-4" />
                     <span>استكشف الأماكن الآن</span>
                   </Button>
@@ -152,7 +152,7 @@ export default function ClientFavoritesPage() {
 
                 <Link href="/map">
                   <Button variant="outline" size="md" className="gap-2 font-bold rounded-xl w-full sm:w-auto">
-                    <MapPin className="w-4 h-4 text-emerald-600" />
+                    <MapPin className="w-4 h-4 text-[#0F2958] dark:text-amber-400" />
                     <span>عرض الخريطة التفاعلية</span>
                   </Button>
                 </Link>
@@ -182,7 +182,7 @@ export default function ClientFavoritesPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="w-full text-xs font-bold gap-1.5 rounded-xl border-slate-200 hover:border-emerald-500 hover:text-emerald-600"
+                    className="w-full text-xs font-bold gap-1.5 rounded-xl border-slate-200 hover:border-[#0F2958] hover:text-[#0F2958] dark:hover:border-amber-400 dark:hover:text-amber-300"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>زيارة المكان</span>
@@ -216,15 +216,15 @@ export default function ClientFavoritesPage() {
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-          <Link href="/search?categoryId=health" className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200/60 dark:border-slate-700/60 transition-colors space-y-1 block">
+          <Link href="/search?categoryId=health" className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-[#0F2958]/5 dark:hover:bg-[#0F2958]/30 border border-slate-200/60 dark:border-slate-700/60 transition-colors space-y-1 block">
             <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
               <span>المستشفيات والرعاية الصحية</span>
-              <Building2 className="w-4 h-4 text-emerald-600" />
+              <Building2 className="w-4 h-4 text-[#0F2958] dark:text-amber-400" />
             </div>
             <p className="text-[11px] text-slate-500">المراكز الطبية والصيدليات المعتمدة في حجة</p>
           </Link>
 
-          <Link href="/search?categoryId=food" className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200/60 dark:border-slate-700/60 transition-colors space-y-1 block">
+          <Link href="/search?categoryId=food" className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-amber-500/5 dark:hover:bg-amber-950/20 border border-slate-200/60 dark:border-slate-700/60 transition-colors space-y-1 block">
             <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
               <span>المطاعم والمقاهي</span>
               <Building2 className="w-4 h-4 text-amber-600" />
@@ -232,10 +232,10 @@ export default function ClientFavoritesPage() {
             <p className="text-[11px] text-slate-500">أشهر المطاعم المحلية والمشروبات</p>
           </Link>
 
-          <Link href="/search?categoryId=services" className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 border border-slate-200/60 dark:border-slate-700/60 transition-colors space-y-1 block">
+          <Link href="/search?categoryId=services" className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-[#0F2958]/5 dark:hover:bg-[#0F2958]/30 border border-slate-200/60 dark:border-slate-700/60 transition-colors space-y-1 block">
             <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
               <span>الخدمات العامة والتسوق</span>
-              <Building2 className="w-4 h-4 text-teal-600" />
+              <Building2 className="w-4 h-4 text-[#1E3A8A] dark:text-blue-300" />
             </div>
             <p className="text-[11px] text-slate-500">المحلات التجارية والخدمات الحكومية والمحلية</p>
           </Link>

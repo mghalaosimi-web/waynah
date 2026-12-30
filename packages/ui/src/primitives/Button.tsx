@@ -49,7 +49,7 @@ export const Button: React.FC<ButtonProps> = ({
       ) : (
         <>
           {leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>}
-          <span>{children}</span>
+          {children}
           {rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
         </>
       )}

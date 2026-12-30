@@ -182,7 +182,7 @@ export default function LoginPage() {
             type="submit"
             variant="primary"
             disabled={loading || googleLoading}
-            className="w-full py-3 mt-2 font-bold text-sm rounded-xl gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20"
+            className="w-full py-3 mt-2 font-bold text-sm rounded-xl gap-2 bg-[#0F2958] hover:bg-[#1E3A8A] text-white shadow-md shadow-[#0F2958]/20"
           >
             {loading ? (
               <span>جاري التحقق من البيانات...</span>
@@ -196,11 +196,11 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 text-center space-y-3 text-xs">
-          <p className="text-slate-600 dark:text-slate-400">
-            ليس لديك حساب بعد؟{' '}
+          <p className="inline-flex flex-wrap items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400">
+            <span>ليس لديك حساب بعد؟</span>
             <Link
               href={`/register${redirectUrl !== '/dashboard' ? `?redirect=${encodeURIComponent(redirectUrl)}` : ''}`}
-              className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+              className="font-bold text-[#0F2958] dark:text-amber-400 hover:underline"
             >
               إنشاء حساب جديد
             </Link>

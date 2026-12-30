@@ -105,12 +105,12 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Admin Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 p-6 sm:p-8 rounded-3xl text-white shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="bg-gradient-to-r from-[#0F2958] via-[#1E3A8A] to-[#0F2958] p-6 sm:p-8 rounded-3xl text-white shadow-xl relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-64 h-64 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-bold">
+              <ShieldCheck className="w-4 h-4 text-amber-300" />
               <span>لوحة الإدارة والإشراف الأمني</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -263,7 +263,7 @@ export default function AdminDashboardPage() {
           </p>
           <div className="pt-2">
             <Link href="/admin/verifications">
-              <Button variant="primary" className="w-full font-bold py-3 rounded-2xl gap-2 text-xs bg-emerald-600 hover:bg-emerald-700 text-white">
+              <Button variant="primary" className="w-full font-bold py-3 rounded-2xl gap-2 text-xs bg-[#0F2958] hover:bg-[#1E3A8A] text-white">
                 <span>فتح طابور التوثيق (Verification Queue)</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Button>

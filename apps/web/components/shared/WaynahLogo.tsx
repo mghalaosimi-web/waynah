@@ -7,6 +7,7 @@ export interface WaynahLogoProps {
   size?: 'sm' | 'md' | 'lg';
   showLabel?: boolean;
   showBadge?: boolean;
+  tone?: 'auto' | 'light';
 }
 
 export const WaynahLogo: React.FC<WaynahLogoProps> = ({
@@ -14,6 +15,7 @@ export const WaynahLogo: React.FC<WaynahLogoProps> = ({
   size = 'md',
   showLabel = true,
   showBadge = true,
+  tone = 'auto',
 }) => {
   const iconSizes = {
     sm: 'w-7 h-7',
@@ -59,7 +61,7 @@ export const WaynahLogo: React.FC<WaynahLogoProps> = ({
       {showLabel && (
         <div className="flex flex-col">
           <div className="flex items-center gap-1.5">
-            <span className={`font-extrabold tracking-tight text-slate-900 dark:text-white ${textSizes[size]}`}>
+            <span className={`font-extrabold tracking-tight ${tone === 'light' ? 'text-white' : 'text-slate-900 dark:text-white'} ${textSizes[size]}`}>
               وَيْنَه؟
             </span>
             {showBadge && (
@@ -68,7 +70,7 @@ export const WaynahLogo: React.FC<WaynahLogoProps> = ({
               </span>
             )}
           </div>
-          <span className="text-[10px] text-slate-500 font-medium">الدليل المكاني الموثوق</span>
+          <span className={`text-[10px] font-medium ${tone === 'light' ? 'text-slate-300' : 'text-slate-500'}`}>الدليل المكاني الموثوق</span>
         </div>
       )}
     </div>
